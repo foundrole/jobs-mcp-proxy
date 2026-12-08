@@ -1,8 +1,8 @@
-# Jobs by FoundRole [![FoundRole — AI Job Search with Fact Checking, Application Tracker & Resume Checker MCP connector – tool definition quality and endpoint health on Glama](https://glama.ai/mcp/connectors/io.github.foundrole/jobs-mcp-proxy/badges/score.svg)](https://glama.ai/mcp/connectors/io.github.foundrole/jobs-mcp-proxy)
+# Jobs by FoundRole: job search MCP server [![FoundRole — AI Job Search with Fact Checking, Application Tracker & Resume Checker MCP connector – tool definition quality and endpoint health on Glama](https://glama.ai/mcp/connectors/io.github.foundrole/jobs-mcp-proxy/badges/score.svg)](https://glama.ai/mcp/connectors/io.github.foundrole/jobs-mcp-proxy)
 
 **Remote jobs & resume tailoring**
 
-Tell FoundRole what kind of work you want and where you can work. Find jobs near you or remote jobs open to people in your country, straight from company career pages. Save the ones you like, or use your profile to get recommendations.
+FoundRole is a job search MCP server for Claude, ChatGPT, Cursor and any other MCP client. Tell your assistant what kind of work you want and where you can work. Find jobs near you or remote jobs open to people in your country, straight from company career pages. Save the ones you like, or use your profile to get recommendations.
 
 Found a job on LinkedIn or another site? Share the link and posting details in chat to compare available pay with similar roles. For jobs FoundRole tracks, you can also see when the posting was last seen live. Compare up to four jobs side by side. For US jobs, you can also check the employer’s H-1B sponsorship history and E-Verify status.
 
