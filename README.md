@@ -41,7 +41,7 @@ It's the same account and data as [FoundRole.com](https://www.foundrole.com) —
 
 ## Free vs Pro
 
-Search, the fact-checks on every posting, the tracker, reminders, and alerts are free with no usage limits. Screening filters work on every account: ask for remote-only, sponsors-only, a salary floor, risky postings hidden, a minimum match, specific benefits or employers, and your assistant filters the list before you ever see it — and tells you which filters ran. A free account gets the first few jobs that pass those filters, plus a count of how many more do; Pro returns the whole filtered list. Searches without screening filters come back in full on every account.
+The checks on every posting, the application tracker, reminders and job alerts are free. Every search filter works on a free account, and a free search returns a limited list of jobs. Pro returns the whole list.
 
 > **New here?** The [FoundRole AI Search guide](https://www.foundrole.com/ai-search-mcp) walks through connecting each client step by step, with an FAQ.
 
