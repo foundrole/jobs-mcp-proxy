@@ -588,10 +588,11 @@ yarn start
 
 This package is published to **npm** (`@foundrole/ai-job-search-mcp`) and listed
 in the **official MCP Registry** (`registry.modelcontextprotocol.io`) as
-`io.github.foundrole/jobs-mcp-proxy`. From there, downstream aggregators (mcp.so,
-PulseMCP, Glama, Smithery) ingest it automatically — there is no separate
-marketplace form to fill in. Listing the server = publishing `server.json` to the
-registry.
+`io.github.foundrole/jobs-mcp-proxy`. From there the GitHub MCP Registry and
+PulseMCP read the record, and Glama indexes the repository, so publishing
+`server.json` to the registry is the release step for those three. Smithery shut
+down its proxy and hosting on October 31, 2026 and is not a distribution channel.
+mcp.so does not read the registry record and needs its own submission.
 
 ### Identity rule — releases happen ONLY as the FoundRole bot (FoundRoleApp)
 
