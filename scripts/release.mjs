@@ -21,7 +21,7 @@
  * pushes the branch + tag as the bot, and creates the matching GitHub Release
  * over the REST API with the same token. `gh release create` is deliberately NOT
  * used: the `gh` CLI is always authenticated as the human operator, so it would
- * stamp the release with their account. Publishing the release is what triggers
+ * stamp the release with their account. The tag push triggers
  * publish-mcp.yml, which pushes server.json to the MCP Registry.
  *
  * It does NOT publish to npm — run `npm run publish:npm` first (the registry
@@ -152,7 +152,7 @@ if (release.author?.login !== user) {
 
 console.log(
   `\nReleased ${tag} as ${release.author.login}: ${release.html_url}\n` +
-    "The publish-mcp Action runs on the release event."
+    "The publish-mcp Action runs on the tag push."
 );
 
 function buildReleaseNotes({ previousTag, tag }) {
