@@ -1,6 +1,6 @@
 # Choose the search criteria
 
-Use `jobs_search` for the user's explicit criteria and `jobs_recommendations` for a feed based on their account profile. A request to search for a new role leaves saved roles alone. `profile_roles_list` reads explicit saved choices.
+Use `jobs_search` for the user's explicit criteria. Omitting `query` or using a title that resolves to a profile role returns the user's personalized feed with the supplied filters. A request to search for a new role leaves saved roles alone. `profile_roles_list` reads explicit saved choices.
 
 Separate the occupation into `query`, the geographic scope into `location`, and the employer into `company`. Put remote work in `remote` along with the location the user named. This keeps the stated geography rather than turning a remote request into a worldwide search.
 

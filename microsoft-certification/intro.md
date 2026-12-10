@@ -64,10 +64,10 @@ place has only the openings its employers publish on their own career sites, so 
 small town or country can return few results. Remote roles are matched against the
 location scope of the search: a remote job appears for the countries it is open to.
 
-**Personal match scores need a completed profile.** Without a resume on file,
-results carry no match score and personalised recommendations are unavailable. The
-response says so and returns a profile setup link rather than reporting a score of
-zero.
+**Personal match scores need a resume.** Search with the profile role or omit
+the title to get a personalised feed. If the account has no role, the response
+may ask what kind of work the user is looking for. Results can include a profile
+setup link when more information is needed to score matches.
 
 **Screened lists are shortened on free accounts.** Search itself is not gated, and
 the screening filters — remote work, visa sponsorship, a salary floor, posting risk,

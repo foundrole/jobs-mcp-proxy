@@ -279,7 +279,7 @@ describe("Proxy Flow Integration Tests", () => {
         method: "tools/call",
         params: {
           arguments: { query: "software engineer" },
-          name: "search_jobs",
+          name: "jobs_search",
         },
       };
 
@@ -373,7 +373,7 @@ describe("Proxy Flow Integration Tests", () => {
               },
               type: "object",
             },
-            name: "search_jobs",
+            name: "jobs_search",
           },
         ],
       };
@@ -504,7 +504,7 @@ describe("Proxy Flow Integration Tests", () => {
 
       const toolRequest = {
         method: "tools/call",
-        params: { name: "search_jobs" },
+        params: { name: "jobs_search" },
       };
 
       // Get the request handler
@@ -686,7 +686,7 @@ describe("Proxy Flow Integration Tests", () => {
             remote: true,
             skills: ["JavaScript", "TypeScript", "React"],
           },
-          name: "search_jobs",
+          name: "test-tool",
         },
       };
 

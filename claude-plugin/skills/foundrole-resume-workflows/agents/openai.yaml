@@ -1,0 +1,15 @@
+interface:
+  display_name: "FoundRole Resume Workflows"
+  short_description: "Preview how your resume fits a specific job"
+  default_prompt: "Use my saved resume to show how my experience fits this posting."
+
+policy:
+  allow_implicit_invocation: true
+
+dependencies:
+  tools:
+    - type: "mcp"
+      value: "foundrole"
+      description: "FoundRole job search and application management MCP server"
+      transport: "streamable_http"
+      url: "https://www.foundrole.com/mcp"

@@ -10,7 +10,7 @@ If the host cannot create such tasks, explain that chat monitoring is unavailabl
 
 ## Create the standing task
 
-1. Obtain a current `jobs_search` or `jobs_recommendations` result for the requested criteria. Use its exact returned `jobSearchId` or explicit saved-search reference. Preserve all selected filters and the user's action on new jobs.
+1. Obtain a current `jobs_search` result for the requested criteria. Omit `query` for a profile-based search when the user has not named a role. Use the exact returned `jobSearchId` or explicit saved-search reference. Preserve all selected filters and the user's action on new jobs.
 2. If the result has no usable search reference, complete the one-off search but do not fabricate one or use a job, tracker or alert row identifier as an Events argument. Resolve the criteria with an available search workflow before requesting monitoring.
 3. Use the host's event-task workflow with the discovered event definition and `arguments: { job_search_id: <returned UUID> }`. Let the host supply the webhook callback URL, signing secret and task controls. Never ask the user to invent these or generate them in the conversation.
 4. Have the host call `events/subscribe` and complete callback verification. Retain the host's task/subscription identity, original event arguments and delivery destination, returned `refreshBefore`, cursor and standing instruction.

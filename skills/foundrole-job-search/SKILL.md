@@ -29,12 +29,12 @@ Use the tools actually exposed in this session and their current schemas. Model-
 | User intent | Capability |
 |---|---|
 | Search by criteria | `jobs_search`, using the full role title and the user's stated filters |
-| Find roles matching the account's profile | `jobs_recommendations` |
+| Find jobs matching the account's profile | `jobs_search`, omitting `query` or using a title that resolves to a profile role |
 | Examine a FoundRole result | `jobs_details` with its exact returned job identifier |
 | Evaluate a posting found elsewhere | `jobs_analyze_external` with the available source detail |
 | Compare jobs | `jobs_compare`; preserve each returned `comparisonRef` |
 | Save and manage applications | Tracker tools through the application-management reference |
-| Schedule follow-up or email notifications | Reminder or job-alert tools through that reference |
+| Schedule follow-up or email notifications | `tracker_update` for a reminder or `job_alert_subscribe` for email alerts through that reference |
 | Act on new matches in the host | Host event-task workflow through the monitoring reference |
 | Check resume machine readability | `resume_check`; follow its returned mode, findings and links |
 | Identify an employer by name or domain | `company_lookup`; use the confirmed candidate’s `lookupValue` in a job search |
