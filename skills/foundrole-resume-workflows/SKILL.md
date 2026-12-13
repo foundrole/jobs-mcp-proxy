@@ -16,7 +16,7 @@ description: Use FoundRole to review a saved profile or resume, preview tailorin
 
 ## Choose the resume and posting
 
-Use the exact `id` returned by `jobs_search` as `job_id` in an application preview, and pass `resume_id` for a specific saved version. Without `resume_id` these tools use the account's primary or only resume, or return version choices. If `resume_get` returns `nextOffset`, continue with the same `resume.id` as `resume_id`, the returned `revision`, and `nextOffset` as `offset`. A `restart` status means the saved text or requested page changed. A processing state means the upload is still being read.
+Use the exact `id` returned by `jobs_search` as `job_id` in an application preview, and pass `resume_id` for a specific saved version. Without `resume_id` these tools use the account's primary or only resume, or return version choices. If `resume_get` returns `nextOffset`, continue with the returned resume's `id` as `resume_id`, the returned `revision`, and `nextOffset` as `offset`. A `restart` status means the saved text or requested page changed. A processing state means the upload is still being read.
 
 If a personal read or preview asks for consent, reconnect FoundRole in the host and approve sharing the saved profile and resume. If the resume or posting is unavailable, ask for the intended source. When no evidence or requirement is returned, say what is missing. A gap in the saved evidence is not proof the person lacks the skill.
 
@@ -24,6 +24,6 @@ If a personal read or preview asks for consent, reconnect FoundRole in the host 
 
 An application preview can return `requirement`, `resumeEvidence`, `evidenceGap` and `guidance`. Use those returned fields. Tailoring offers a specific change or clarification, fit describes the evidence that supports the requirement, and a cover-letter starting point uses the evidence the tool returned. Fit does not establish eligibility or predict a hiring decision.
 
-When the response has a `continueUrl`, present `continueLabel` with it. If `savesJobOnOpen` is true, the link saves the posting to the tracker when opened. The preview itself only reads. The user chooses whether to open the continuation.
+When the response has a continuation, present it with `continueLabel`. If `savesJobOnOpen` is true, opening it saves the posting to the tracker. The preview itself only reads. The user chooses whether to open the continuation.
 
-For parsing, `resume_check` takes `resume_id` for an owned resume or `resume_text` for text supplied in the conversation. With neither argument it checks the primary upload. Explain its `band`, the returned `findings` and their fixes, and `parsedAs` when present. `parserReportUrl` or `studioReportUrl` can open the same saved upload. Keep the parsing result separate from job fit and writing quality.
+For parsing, `resume_check` takes `resume_id` for an owned resume or `resume_text` for text supplied in the conversation. With neither argument it checks the primary upload. Explain its `band`, the returned `findings` and their fixes, and `parsedAs` when present. A returned parser or Studio report can open the same saved upload. Keep the parsing result separate from job fit and writing quality.

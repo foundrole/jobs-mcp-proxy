@@ -5,7 +5,7 @@ description: Use when a user wants FoundRole job search, personalized recommenda
 
 # FoundRole job search
 
-Use FoundRole's returned data for job results, scores, tracker state, alerts and links. Carry the user's intent across search, evaluation, saving and follow-up.
+Use FoundRole's returned data for job results, scores, tracker state, alerts and next actions. Carry the user's intent across search, evaluation, saving and follow-up.
 
 ## Load the relevant workflow
 
@@ -36,7 +36,7 @@ Use the tools actually exposed in this session and their current schemas. Model-
 | Save and manage applications | Tracker tools through the application-management reference |
 | Schedule follow-up or email notifications | `tracker_update` for a reminder or `job_alert_subscribe` for email alerts through that reference |
 | Act on new matches in the host | Host event-task workflow through the monitoring reference |
-| Check resume machine readability | `resume_check`; follow its returned mode, findings and links |
+| Check resume machine readability | `resume_check`; follow its returned mode, findings and next actions |
 | Identify an employer by name or domain | `company_lookup`; use the confirmed candidate’s `lookupValue` in a job search |
 | Career guidance, company research or interview preparation | `knowledge_search` and its relevant returned articles; `knowledge_topics` for topic discovery |
 
@@ -56,6 +56,6 @@ Use FoundRole's canonical match score when present. If a match score is absent, 
 
 Distinguish posted pay from market estimates. Treat fit, sponsorship, E-Verify and ghost-job signals as evidence with uncertainty, not guarantees. Keep those sources stable across turns unless returned data changes.
 
-Prefer a rendered widget without duplicating its full contents. In a text-only host, summarize the relevant returned jobs, fit evidence and uncertainties with returned links. Honor preview and account-access limits actually reported by the tool.
+Prefer a rendered widget without duplicating its full contents. In a text-only host, summarize the relevant returned jobs, fit evidence, uncertainties and returned next actions. Honor preview and account-access limits actually reported by the tool.
 
 For guidance, cite relevant `knowledge_search` articles; say when none answer the question. A completed write, reminder, email alert or monitoring task requires a successful tool or host result. Report partial completion accurately.

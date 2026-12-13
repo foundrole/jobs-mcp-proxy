@@ -21,7 +21,7 @@ This skill can load while the FoundRole app itself is disabled or not connected,
 
 ## Read the result
 
-The response carries `mode`, `band`, `findings`, nullable `parsedAs`, and optional actions in `studioContinuation`, `profileSetupUrl`, and `parserReportUrl` or `studioReportUrl`.
+The response carries `mode`, `band`, `findings`, nullable `parsedAs`, and optional actions: a Studio continuation, a profile-setup action, and a parser or Studio report.
 
 - `mode` says which document was read: `uploaded` (an upload), `version` (an editable version), `text` (the pasted text), `no_resume` (nothing to check), `processing` (the upload is still being read).
 - `band` is `strong`, `good`, or `partial`. Report the band in plain words. It is a readability band, not a percentage and not a match score — do not convert it into one, and do not invent a number to accompany it.
@@ -37,13 +37,13 @@ The response carries `mode`, `band`, `findings`, nullable `parsedAs`, and option
 
 ## Handle each mode
 
-- `no_resume`: the account has no uploaded resume and nothing was pasted. Ask the user to paste their resume text. When `profileSetupUrl` is present, also offer to finish their profile for personalized job matches.
+- `no_resume`: the account has no uploaded resume and nothing was pasted. Ask the user to paste their resume text. When a profile-setup action is returned, also offer to finish their profile for personalized job matches.
 - `processing`: the upload is still being read. Offer to retry shortly, or to check pasted text right away.
 - `text`: The check does not create a saved Resume Studio report or add a resume to the account. Report the returned findings and fixes directly in the conversation. Do not claim that the input is never stored: operational request records and diagnostics may retain it.
-- `uploaded` or `version`: report the returned findings and fixes. When `parserReportUrl` is present, it opens the checked upload in Studio. `studioReportUrl` may also be present.
+- `uploaded` or `version`: report the returned findings and fixes. A returned parser report opens the checked upload in Studio. A Studio report may also be returned.
 
 ## Point to the next step
 
-- When `studioContinuation` is present, offer **Continue in Resume Studio** after the findings. The `kind` tells the user what the link opens: `upload` to bring their file, `import` to build from the checked upload, or `edit` to open their editable version.
-- **Open your saved resume report** is a supporting action when `parserReportUrl` or `studioReportUrl` is present. If there is no Studio continuation or report, `profileSetupUrl` offers **Finish your profile** for personalized job matches.
-- Use the returned links as given. The band, findings, and fixes remain available in chat whether the user opens a link or stays in the conversation.
+- When a Studio continuation is returned, offer **Continue in Resume Studio** after the findings. Its `kind` tells the user what it opens: `upload` to bring their file, `import` to build from the checked upload, or `edit` to open their editable version.
+- **Open your saved resume report** is a supporting action when a parser or Studio report is returned. If there is no Studio continuation or report, the profile-setup action offers **Finish your profile** for personalized job matches.
+- Use the returned actions as given. The band, findings, and fixes remain available in chat whether the user opens one or stays in the conversation.
