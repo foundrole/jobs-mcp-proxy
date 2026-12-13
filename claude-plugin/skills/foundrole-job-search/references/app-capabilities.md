@@ -15,11 +15,11 @@ In a host that renders the widget, use it and add only the interpretation or act
 
 ## Missing connection or capability
 
-When FoundRole tools are absent, explain that the app must be enabled or connected in this client's settings, followed by a new session if the client requires it. The MCP endpoint is `https://www.foundrole.com/mcp`; sign-in is handled through the host's OAuth flow.
+When FoundRole tools are absent, explain that the app must be enabled or connected in this client's settings, followed by a new session if the client requires it. A client without a FoundRole listing can add FoundRole as a custom connector. Sign-in is handled through the host's OAuth flow.
 
 Do not simulate a FoundRole result, score, resume parse or account state. If the user elects to continue without FoundRole, identify the different source. If a feature is unavailable but ordinary search works, complete that search and report the separate limitation. A request for chat monitoring with no email does not authorize an email alert.
 
-A tool may return profile-setup, report, tracker or website-continuation links. Offer the link appropriate to the returned state. Use the returned URL; do not construct account routes or infer additional permissions from a link's absence. A hosted task remains subject to the host's features and the current connection.
+A tool may return profile-setup, report, tracker or website-continuation links. Offer the link appropriate to the returned state. Use the returned link as given; do not construct account routes or infer additional permissions from a link's absence. A hosted task remains subject to the host's features and the current connection.
 
 ## Recover according to the response
 

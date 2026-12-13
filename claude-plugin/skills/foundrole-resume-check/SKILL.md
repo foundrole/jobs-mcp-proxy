@@ -9,7 +9,7 @@ description: Check how hiring software (an ATS parser) reads a resume with the F
 
 ## When `resume_check` is not available
 
-This skill can load while the FoundRole app itself is disabled or not connected, so `resume_check` is missing from the session. Tell the user the FoundRole app is not enabled in this client, and that turning it on in the client's app or plugin settings (or connecting `https://www.foundrole.com/mcp`) and starting a new session makes the check available. Do not simulate the parse, and do not present your own reading of the resume as a FoundRole result or band.
+This skill can load while the FoundRole app itself is disabled or not connected, so `resume_check` is missing from the session. Tell the user the FoundRole app is not enabled in this client, and that turning it on in the client's app or plugin settings (or adding FoundRole as a custom connector) and starting a new session makes the check available. Do not simulate the parse, and do not present your own reading of the resume as a FoundRole result or band.
 
 ## Choose what to check
 
@@ -46,4 +46,4 @@ The response carries `mode`, `band`, `findings`, nullable `parsedAs`, and option
 
 - When `studioContinuation` is present, offer **Continue in Resume Studio** after the findings. The `kind` tells the user what the link opens: `upload` to bring their file, `import` to build from the checked upload, or `edit` to open their editable version.
 - **Open your saved resume report** is a supporting action when `parserReportUrl` or `studioReportUrl` is present. If there is no Studio continuation or report, `profileSetupUrl` offers **Finish your profile** for personalized job matches.
-- Use the returned URLs. The band, findings, and fixes remain available in chat whether the user opens a link or stays in the conversation.
+- Use the returned links as given. The band, findings, and fixes remain available in chat whether the user opens a link or stays in the conversation.

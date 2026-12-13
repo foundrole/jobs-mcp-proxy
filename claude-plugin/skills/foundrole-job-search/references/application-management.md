@@ -28,7 +28,7 @@ For a combined request, retain the tracked row returned by the save and pass the
 
 ## Save or analyze a posting found elsewhere
 
-Use `tracker_add` to save it and `jobs_analyze_external` to evaluate it. Pass the direct posting `url`, `company_name`, `title_name`, `location_name` and full available posting text in `description`, including detail already supplied by a partner listing. Do not ask again for source detail already in the conversation or shorten it to a summary before submission.
+Use `tracker_add` to save it and `jobs_analyze_external` to evaluate it. Pass the direct posting link, `company_name`, `title_name`, `location_name` and full available posting text in `description`, including detail already supplied by a partner listing. Do not ask again for source detail already in the conversation or shorten it to a summary before submission.
 
 Populate structured and `client_extraction` fields only from source-backed facts. Keep unsupported fields absent or null as allowed by the schema. Evidence excerpts must occur in the supplied posting text with enough context to support the value. Classify skill requirements from the posting's wording. Do not infer missing salary, visa sponsorship, clearance, work arrangement, education, experience, company facts or benefits. Keep FoundRole company sponsorship history separate from a posting's own visa statement.
 

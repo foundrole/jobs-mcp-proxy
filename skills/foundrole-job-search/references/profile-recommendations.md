@@ -1,4 +1,4 @@
-# Choose search or recommendations
+# Search with the profile or explicit criteria
 
 For explicit search criteria such as “Python Developer in Madrid,” call `jobs_search` immediately with `{"query":"Python Developer","location":"Madrid, Spain"}` when Spain is clear from context. A one-off search leaves the profile alone and works without asking the person to complete it. When the person asks for jobs that fit them without naming a role, omit `query` and pass their filters. For “Find remote jobs that fit me in Spain,” pass `{"location":"Spain","remote":true}`. A query that resolves to a profile role also returns the personalized feed. A query for a different role searches the general catalog with the requested filters.
 
@@ -11,4 +11,4 @@ For explicit search criteria such as “Python Developer in Madrid,” call `job
 - **The feed is processing.** Say the recommendations are still being prepared and can be checked again later with the same filters. Processing does not mean information is missing.
 - **The person declines setup.** Acknowledge the choice and show the available jobs without repeating the setup question, link, or its benefits. Use an explicit search if the person asks for one.
 
-Use only returned setup and continuation URLs. In a text-only client, use the same returned state or message to ask the one useful question. When a response does not report a setup need, an empty or delayed feed does not establish one.
+Use only returned setup and continuation links. In a text-only client, use the same returned state or message to ask the one useful question. When a response does not report a setup need, an empty or delayed feed does not establish one.

@@ -11,5 +11,3 @@ dependencies:
     - type: "mcp"
       value: "foundrole"
       description: "FoundRole job search and application management MCP server"
-      transport: "streamable_http"
-      url: "https://www.foundrole.com/mcp"

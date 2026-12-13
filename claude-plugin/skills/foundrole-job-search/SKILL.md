@@ -5,7 +5,7 @@ description: Use when a user wants FoundRole job search, personalized recommenda
 
 # FoundRole job search
 
-Use FoundRole's returned data for job results, scores, tracker state, alerts and URLs. Carry the user's intent across search, evaluation, saving and follow-up.
+Use FoundRole's returned data for job results, scores, tracker state, alerts and links. Carry the user's intent across search, evaluation, saving and follow-up.
 
 ## Load the relevant workflow
 
@@ -20,7 +20,7 @@ Read only the reference needed for the current action:
 | Saving internal or external jobs, changing application details, reminders, or email alerts | [application-management.md](references/application-management.md) |
 | Watching a saved search, handling new-job events, renewing or stopping a host task | [monitoring.md](references/monitoring.md) |
 
-Resolve these files within this skill on its originating MCP server, or within the installed skill directory. They are supporting instructions, not additional skills.
+These files ship with this skill. They are supporting instructions, not additional skills.
 
 ## Choose the capability
 
