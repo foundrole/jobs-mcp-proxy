@@ -5,7 +5,6 @@
     "allowUnreachableCode": false,
     "allowUnusedLabels": false,
     "alwaysStrict": true,
-    "baseUrl": "./src",
     "declaration": true,
     "declarationMap": true,
     "esModuleInterop": true,
@@ -22,10 +21,11 @@
     "noUncheckedIndexedAccess": true,
     "outDir": "./dist",
     "paths": {
-      "~/*": ["./*"]
+      "~/*": ["./src/*"]
     },
     "removeComments": false,
     "resolveJsonModule": true,
+    "rootDir": "./src",
     "skipLibCheck": true,
     "sourceMap": true,
     "strict": true,
