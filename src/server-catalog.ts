@@ -2147,7 +2147,7 @@ export const SERVER_CATALOG: ServerCatalog = {
         name: "jobs_search",
         title: "Search jobs",
         description:
-          "Searches current job listings by the user's explicit criteria or by fit to their FoundRole profile.\nFor a search expressed in another language, the English query and the original role or skill words are searched together. The English query faithfully translates the whole phrase, including specialty, skills, seniority and qualifiers such as working student, temporary, helper, part-time, export or the named area. Location and other structured constraints are separate filters.\nResults may be filtered by location, company, and how recently a job was posted.\n\nEach result carries an `id` and `resultItemId`; jobs_details takes that `id` with the corresponding\n`result_item_id` and returns the job's full description, requirements, and benefits. One call returns one answer: there is no next page, and the\nresponse links to the same search on the FoundRole website for the rest of the list.\n\nAn omitted query or a query that resolves to a profile role returns the user's personalized feed,\nranked by fit and subject to the supplied filters. Other queries search the general catalog with\ntheir explicit criteria. A feed that is still being prepared returns a processing status, and an\naccount without a role can receive a role question. With no named location, a personalized feed\ncan cover the whole country when the local supply for the role is limited. The `searchedPlace`\nfield identifies its actual area, and `coverage` reports nearby and country-wide supply.\nThe effective role, when available, appears in savedRole. Its explicitlySaved field identifies\nan account selection. The role can otherwise be inferred from the profile. A search that names\na different role leaves the account's selections unchanged. A search without a location runs in the place saved on the account, widened to its\ncountry when few jobs are posted near that city; an account with no saved place searches where the\nuser is now when the client reports it, otherwise the default country. Such a response names the place\nsearched as searchedPlace. A query represents work the user explicitly names. Search results are available\nalongside an optional `roleSaveOffer` to save the resolved role, pending user confirmation.\nIts careerProfileId is the career_profile_id argument of profile_role_set.\nA response for a request that names no exact role can carry a guide\nquestion the widget shows to the user. Job details include\nFoundRole salary benchmarks, H-1B sponsorship signals, E-Verify status, and job-trust analysis;\nlist-level employer signals follow the user's current entitlements. Pay estimates, real-or-ghost\ngrades and visa records are FoundRole figures, attributed once per response in\n`figureSources`: `source` (FoundRole), `methodologyUrl` (the FoundRole page\nthat explains how they are computed) and, for each kind of figure the listed jobs carry\n(`estimatedSalary`, `ghostScore`, and `visaRecords` for h1bSponsor, eVerify\nand h1bPetitions), its `basis` (what it is computed from) and section link; knowledge_search returns\nthe same explanation. A pay estimate's posting count is that job's estimatedSalary.sampleSize, and\nestimatedSalary.basedOn names the postings it was built from (the same role in the same area, or a\nwider match when that area has too few). A false\nh1bSponsor or eVerify means no record was found in those files, not that the employer does not\nsponsor; a job without them carries no visa claim.\n\nConstraints in the user's request — remote-only work, H1B sponsorship, a minimum salary,\na minimum match grade — are the search parameters remote, h1b_sponsors_only,\nsalary_floor, and min_match. The search enforces only constraints passed as parameters; a constraint left out\nof the call is not applied to the result set.\n\nGeneral results are ordered by relevance to the query. The sort parameter (score, posted_at, match, salary) replaces\nthat order: posted_at orders by posting date and does not rank by fit to the query, salary orders by pay and\nmatch by personal fit. posted_days_ago is a posting window: it removes every job older than the window from\nthe answer, so a narrow window can leave the answer empty.\n\nJob type, work mode, required education, experience level, benefits, bonuses, employers to include or\nexclude, and the search radius are the parameters employment_types, work_modes, education,\nexperience_levels, benefits, bonuses_only, companies, exclude_companies and radius. Remote and hybrid\nare independent work modes: a remote search returns hybrid jobs only as marked additions to a short answer. A job that does not state the\nfiltered attribute is left out while that filter is set. One brand inside a company is hiring_brand\nnext to company.\n\nA company name that several employers share covers all of them, and the response names each with its\ndomain; an employer's domain in place of a name (company, companies or exclude_companies) means that\nemployer alone.\n\nWhen fewer than 4 jobs match, the answer is widened and each added job carries `widened`,\nthe condition that was widened (window, radius, hybrid). A search limited by posted_days_ago adds\njobs from the next longer window, up to no window; a city search that matched nothing adds jobs within\n100 miles; a remote search adds hybrid jobs in its place. Jobs that met the request as asked\ncome first, and `widening` states how many there were and what each step added. Experience level, job type, pay floor,\nemployer, visa sponsorship and every other filter are never widened.\n\nEvery filter (including sort, min_match, h1b_sponsors_only, salary_floor, remote, work_modes, benefits, bonuses_only, companies, exclude_companies and every sort) applies on every plan, signed in or not.\nWithout Pro one answer lists the first 4 matching jobs and states how many further jobs\nmatch; seeing the full list of matching jobs is the Pro benefit.\n",
+          "Searches current job listings by the user's explicit criteria or by fit to their FoundRole profile.\nFor a search expressed in another language, the English query and the original role or skill words are searched together. The English query faithfully translates the whole phrase, including specialty, skills, seniority and qualifiers such as working student, temporary, helper, part-time, export or the named area. Location and other structured constraints are separate filters.\nResults may be filtered by location, company, and how recently a job was posted.\n\nEach result carries an `id` and `resultItemId`; jobs_details takes that `id` with the corresponding\n`result_item_id` and returns the job's full description, requirements, and benefits. One call returns one answer: there is no next page, and the\nresponse links to the same search on the FoundRole website for the rest of the list.\n\nAn omitted query or a query that resolves to a profile role returns the user's personalized feed,\nranked by fit and subject to the supplied filters. Other queries search the general catalog with\ntheir explicit criteria. A feed that is still being prepared returns a processing status, and an\naccount without a role can receive a role question. With no named location, a personalized feed\ncan cover the whole country when the local supply for the role is limited. The `searchedPlace`\nfield identifies its actual area, and `coverage` reports nearby and country-wide supply.\nThe effective role, when available, appears in savedRole. Its explicitlySaved field identifies\nan account selection. The role can otherwise be inferred from the profile. A search that names\na different role leaves the account's selections unchanged. A search without a location runs in the place saved on the account, widened to its\ncountry when few jobs are posted near that city; an account with no saved place searches where the\nuser is now when the client reports it, otherwise the default country. Such a response names the place\nsearched as searchedPlace. A query represents work the user explicitly names. Search results are available\nalongside an optional `roleSaveOffer` to save the resolved role, pending user confirmation.\nIts careerProfileId is the career_profile_id argument of profile_role_set.\nA response for a request that names no exact role can carry a guide\nquestion the widget shows to the user. Job details include\nFoundRole salary benchmarks, H-1B sponsorship signals, E-Verify status, and job-trust analysis;\nlist-level employer signals follow the user's current entitlements. Pay estimates, real-or-ghost\ngrades and visa records are FoundRole figures, attributed once per response in\n`figureSources`: `source` (FoundRole), `methodologyUrl` (the FoundRole page\nthat explains how they are computed) and, for each kind of figure the listed jobs carry\n(`estimatedSalary`, `ghostScore`, and `visaRecords` for h1bSponsor, eVerify\nand h1bPetitions), its `basis` (what it is computed from) and section link; knowledge_search returns\nthe same explanation. A pay estimate's posting count is that job's estimatedSalary.sampleSize, and\nestimatedSalary.basedOn names the postings it was built from (the same role in the same area, or a\nwider match when that area has too few). A false\nh1bSponsor or eVerify means no record was found in those files, not that the employer does not\nsponsor; a job without them carries no visa claim.\n\nConstraints in the user's request — remote-only work, H1B sponsorship, a minimum salary,\na minimum match grade — are the search parameters remote, h1b_sponsors_only,\nsalary_floor, and min_match. The search enforces only constraints passed as parameters; a constraint left out\nof the call is not applied to the result set.\n\nGeneral results are ordered by relevance to the query. The sort parameter (score, posted_at, match, salary) replaces\nthat order: posted_at orders by posting date and does not rank by fit to the query, salary orders by pay and\nmatch by personal fit. posted_days_ago is a posting window: it removes every job older than the window from\nthe answer, so a narrow window can leave the answer empty.\n\nJob type, work mode, required education, experience level, benefits, bonuses, employers to include or\nexclude, and the search radius are the parameters employment_types, work_modes, education,\nexperience_levels, benefits, bonuses_only, companies, exclude_companies and radius. Remote and hybrid\nare independent work modes. A job that does not state the\nfiltered attribute is left out while that filter is set. One brand inside a company is hiring_brand\nnext to company.\n\nA company name that several employers share covers all of them, and the response names each with its\ndomain; an employer's domain in place of a name (company, companies or exclude_companies) means that\nemployer alone.\n\nA typed search returns only jobs of the requested profession: the job title names it, or the job is very close to it\nin meaning, which covers synonyms and titles in other languages. An answer with fewer than 4\ncards includes availability in the requested place, its country and for remote work. If removing one filter increases local\navailability, the answer names the filter and gives the resulting count.\n\nFor searches without a typed query, the answer may be widened when fewer than 4 jobs match.\nEach added job carries `widened`,\nthe condition that was widened (window, radius, hybrid). A search limited by posted_days_ago adds\njobs from the next longer window, up to no window; a city search that matched nothing adds jobs within\n100 miles; a remote search adds hybrid jobs in its place. Jobs that met the request as asked\ncome first, and `widening` states how many there were and what each step added. Experience level, job type, pay floor,\nemployer, visa sponsorship and every other filter are never widened.\n\nEvery filter (including sort, min_match, h1b_sponsors_only, salary_floor, remote, work_modes, benefits, bonuses_only, companies, exclude_companies and every sort) applies on every plan, signed in or not.\nWithout Pro one answer lists the first 4 matching jobs and states how many further jobs\nmatch; seeing the full list of matching jobs is the Pro benefit.\n",
         inputSchema: {
           type: "object",
           properties: {
@@ -3065,6 +3065,23 @@ export const SERVER_CATALOG: ServerCatalog = {
                 },
               },
             },
+            onboardingBanner: {
+              type: ["object", "null"],
+              properties: {
+                title: {
+                  type: "string",
+                },
+                body: {
+                  type: "string",
+                },
+                buttonLabel: {
+                  type: "string",
+                },
+                url: {
+                  type: "string",
+                },
+              },
+            },
             savedRole: {
               type: ["object", "null"],
               properties: {
@@ -3133,6 +3150,18 @@ export const SERVER_CATALOG: ServerCatalog = {
                       },
                     },
                   },
+                },
+              },
+            },
+            placeAlternative: {
+              type: "object",
+              required: ["label", "location"],
+              properties: {
+                label: {
+                  type: "string",
+                },
+                location: {
+                  type: "string",
                 },
               },
             },
@@ -6931,6 +6960,71 @@ export const SERVER_CATALOG: ServerCatalog = {
               scopes: ["mcp:tools"],
             },
           ],
+        },
+      },
+      {
+        name: "resumes_upload",
+        title: "Upload a resume file",
+        description:
+          "Saves a resume file from the conversation to the user's FoundRole account as an uploaded resume, the same as uploading\nit on the website. The file travels from the user's device to FoundRole directly; its bytes do not pass through the conversation.\n\nAccepts PDF, DOCX, plain text, JPEG and PNG files up to 10 MB. The type is detected from the file's bytes; legacy .doc and\nApple Pages files are not accepted. The website's daily limit on new uploaded resumes applies, and uploading the same file\nagain returns the resume already saved.\n\nReturns the resume ID, its reading status and a link to the resume in FoundRole Studio. FoundRole starts reading the resume's\nstructure after the upload. The tool does not check, tailor or send the resume to an employer.\n",
+        inputSchema: {
+          type: "object",
+          properties: {
+            file: {
+              type: "object",
+              description:
+                "A PDF, DOCX, plain text, JPEG or PNG resume of up to 10 MB.",
+              "x-mcp-file": {
+                accept: [
+                  "application/pdf",
+                  "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+                  "text/plain",
+                  "image/jpeg",
+                  "image/png",
+                ],
+                maxSize: 10485760,
+              },
+              properties: {
+                id: {
+                  type: "string",
+                  minLength: 1,
+                  maxLength: 128,
+                },
+                name: {
+                  type: "string",
+                },
+                mimeType: {
+                  type: "string",
+                },
+                size: {
+                  type: "integer",
+                  minimum: 0,
+                },
+                digest: {
+                  type: "object",
+                  properties: {
+                    algorithm: {
+                      const: "sha-256",
+                    },
+                    value: {
+                      type: "string",
+                    },
+                  },
+                  required: ["algorithm", "value"],
+                },
+              },
+              required: ["id", "mimeType", "size", "digest"],
+            },
+          },
+          required: ["file"],
+          $schema: "https://json-schema.org/draft/2020-12/schema",
+          additionalProperties: false,
+        },
+        annotations: {
+          readOnlyHint: false,
+          destructiveHint: true,
+          idempotentHint: true,
+          openWorldHint: false,
         },
       },
       {
