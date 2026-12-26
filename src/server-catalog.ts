@@ -311,7 +311,7 @@ export const SERVER_CATALOG: ServerCatalog = {
         title: "Foundrole job search: references/search-criteria.md",
         uri: "skill://foundrole-job-search/references/search-criteria.md",
         mimeType: "application/octet-stream",
-        size: 4679,
+        size: 4723,
       },
       {
         name: "skill://foundrole-job-search/references/search-recovery.md",

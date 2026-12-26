@@ -41,6 +41,16 @@ describe("plugin skills", () => {
     }
   });
 
+  it("keeps text that the Claude plugin directory refuses out of the skills", () => {
+    const refused =
+      /:\/\/|url|```|\[\s*"|&#|\$[a-z{(]|`[^` ]*\w\.[a-z][^`]*`/giu;
+
+    for (const file of filesUnder(claudeSkills)) {
+      const text = readFileSync(join(claudeSkills, file), "utf8");
+      expect([file, text.match(refused) ?? []]).toEqual([file, []]);
+    }
+  });
+
   it("keeps the versioned distribution manifests on the package version", () => {
     const manifestPaths = [
       ".claude-plugin/plugin.json",
