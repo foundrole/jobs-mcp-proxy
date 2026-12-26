@@ -2,7 +2,7 @@
  * Basic test to verify the testing setup works
  */
 
-import { describe, expect, test } from "@jest/globals";
+import { describe, expect, test } from "bun:test";
 
 describe("Basic Test Suite", () => {
   test("basic arithmetic works", () => {

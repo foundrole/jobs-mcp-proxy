@@ -1,7 +1,7 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { dirname, join, relative } from "node:path";
 
-import { describe, expect, it } from "@jest/globals";
+import { describe, expect, it } from "bun:test";
 
 import { SERVER_CATALOG } from "../src/server-catalog.js";
 

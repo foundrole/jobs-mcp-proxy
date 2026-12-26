@@ -18,67 +18,11 @@ This document provides comprehensive testing strategy, implementation details, a
 
 ## Testing Framework Setup
 
-### Core Dependencies
+Tests run on `bun test` with the Jest-compatible API from `bun:test`. No other
+test packages are installed.
 
-- **Jest 30.0.5**: Primary testing framework with extensive TypeScript support
-- **ts-jest 29.4.1**: TypeScript preprocessor for Jest
-- **@jest/globals**: Global Jest functions with TypeScript types
-- **@types/jest**: TypeScript definitions for Jest
-
-### Configuration Files
-
-#### Jest Configuration (`jest.config.js`)
-
-```javascript
-export default {
-  preset: "ts-jest/presets/default-esm",
-  testEnvironment: "node",
-  roots: ["<rootDir>/tests"],
-  testMatch: ["**/__tests__/**/*.(ts|tsx|js)", "**/*.(test|spec).(ts|tsx|js)"],
-  transform: {
-    "^.+\\.(ts|tsx)$": [
-      "ts-jest",
-      {
-        tsconfig: "tests/tsconfig.json",
-        useESM: true,
-      },
-    ],
-  },
-  moduleNameMapper: {
-    "^~/(.*)$": "<rootDir>/src/$1",
-  },
-  extensionsToTreatAsEsm: [".ts"],
-  setupFilesAfterEnv: ["<rootDir>/tests/setup.ts"],
-  coverageThreshold: {
-    global: {
-      branches: 85,
-      functions: 85,
-      lines: 85,
-      statements: 85,
-    },
-  },
-  // Enhanced error handling and debugging
-  errorOnDeprecated: true,
-  detectOpenHandles: true,
-  forceExit: true,
-};
-```
-
-#### TypeScript Configuration (`tests/tsconfig.json`)
-
-```json
-{
-  "compilerOptions": {
-    "module": "ESNext",
-    "target": "ES2022",
-    "types": ["node", "jest"],
-    "moduleResolution": "Bundler"
-  },
-  "exclude": [],
-  "extends": "../tsconfig.json",
-  "include": ["**/*", "../src/**/*"]
-}
-```
+- **`bunfig.toml`**, section `[test]`: the test directory and the setup file
+- **`tests/tsconfig.json`**: types for the tests, checked by `bun run type-check`
 
 ### Test Setup (`tests/setup.ts`)
 
@@ -86,7 +30,7 @@ The setup file provides:
 
 - Environment variable isolation
 - Console method mocking
-- Custom Jest matchers
+- Custom matchers
 - Global test utilities
 
 ## Test Structure and Organization
@@ -97,7 +41,7 @@ The setup file provides:
 tests/
 ├── setup.ts                 # Global test setup and configuration
 ├── types/
-│   └── jest.d.ts            # Custom Jest matcher type definitions
+│   └── matchers.d.ts        # Custom matcher type definitions
 ├── utils/
 │   └── test-helpers.ts      # Reusable test utilities and helpers
 ├── basic.test.ts            # Basic functionality verification
@@ -156,7 +100,7 @@ Tests boundary conditions:
 
 ### 5. **Mock Testing**
 
-Uses Jest mocks for external dependencies:
+Uses `jest.mock` for external dependencies:
 
 - `mcp-proxy` library
 - Console methods
@@ -259,68 +203,38 @@ await expect(startProxy(config)).rejects.toThrow("ETIMEDOUT");
 
 ```bash
 # Run all tests
-yarn test
+bun run test
 
 # Run tests with coverage
-yarn test:coverage
+bun run test:coverage
 
 # Run tests in watch mode
-yarn test:watch
+bun run test:watch
 
 # Run specific test file
-yarn test tests/config.test.ts
+bun test tests/config.test.ts
 
 # Run tests matching a pattern
-yarn test --testNamePattern="ProxyConfig"
+bun test -t "ProxyConfig"
 ```
 
 ### Advanced Options
 
 ```bash
-# Run tests with verbose output
-yarn test --verbose
+# Run several files
+bun test tests/proxy-server.test.ts tests/config.test.ts
 
-# Run tests without coverage
-yarn test --no-coverage
+# Stop at the first failure
+bun test --bail
 
-# Run tests with debugging
-yarn test --detectOpenHandles --forceExit
-
-# Run tests for specific functionality
-yarn test tests/proxy-config.test.ts tests/config.test.ts
+# Debug one file
+bun --inspect-brk test tests/config.test.ts
 ```
 
 ## Code Coverage
 
-### Coverage Thresholds
-
-The project maintains high coverage standards:
-
-- **Branches**: 85%
-- **Functions**: 85%
-- **Lines**: 85%
-- **Statements**: 85%
-
-### Coverage Reports
-
-Coverage reports are generated in multiple formats:
-
-- **HTML**: `coverage/lcov-report/index.html` (visual browser report)
-- **LCOV**: `coverage/lcov.info` (for CI/CD integration)
-- **JSON**: `coverage/coverage-final.json` (programmatic access)
-- **Text**: Console output during test runs
-
-### Viewing Coverage
-
 ```bash
-# Generate coverage report
-yarn test:coverage
-
-# Open HTML coverage report (macOS)
-open coverage/lcov-report/index.html
-
-# View coverage summary
-yarn test:coverage --verbose
+bun run test:coverage
 ```
 
 ## Best Practices
@@ -404,69 +318,38 @@ await expect(startProxy(config)).rejects.toThrow("Connection failed");
 Use proper TypeScript types for mocks:
 
 ```typescript
-let mockStartStdioServer: jest.MockedFunction<(...args: any[]) => Promise<any>>;
+let mockStartStdioServer: Mock<(...args: any[]) => Promise<any>>;
 
-mockStartStdioServer = jest.fn() as jest.MockedFunction<
-  (...args: any[]) => Promise<any>
->;
+mockStartStdioServer = jest.fn() as Mock<(...args: any[]) => Promise<any>>;
 ```
 
 ## Troubleshooting
 
 ### Common Issues
 
-#### 1. **Module Import Errors**
+#### 1. **Mocks Used Before Initialization**
 
-**Problem**: Cannot import modules or resolve paths
-**Solution**: Check `moduleNameMapper` in Jest config:
-
-```javascript
-moduleNameMapper: {
-  "^~/(.*)$": "<rootDir>/src/$1",
-}
-```
-
-#### 2. **TypeScript Compilation Errors**
-
-**Problem**: TypeScript errors during test compilation
-**Solution**: Verify test-specific tsconfig.json:
-
-```json
-{
-  "compilerOptions": {
-    "module": "ESNext",
-    "target": "ES2022",
-    "types": ["node", "jest"]
-  }
-}
-```
-
-#### 3. **ESM/CommonJS Issues**
-
-**Problem**: Import/export module format conflicts
-**Solution**: Use appropriate Jest preset:
-
-```javascript
-preset: "ts-jest/presets/default-esm",
-extensionsToTreatAsEsm: [".ts"],
-```
-
-#### 4. **Mock Persistence**
-
-**Problem**: Mocks affecting other tests
-**Solution**: Proper cleanup in setup:
+**Problem**: `Cannot access 'mockValue' before initialization`
+**Solution**: `jest.mock` runs before the rest of the file. Declare what its
+factory needs with `vi.hoisted`:
 
 ```typescript
-beforeEach(() => {
-  jest.clearAllMocks();
-});
+import { jest, vi } from "bun:test";
 
-afterEach(() => {
-  jest.dontMock("module-name");
-});
+const mockGetProxyConfig = vi.hoisted(() => jest.fn());
+
+jest.mock("../src/config.js", () => ({
+  getProxyConfig: mockGetProxyConfig,
+}));
 ```
 
-#### 5. **Environment Variable Pollution**
+#### 2. **Mock Persistence**
+
+**Problem**: Mocks affecting other tests
+**Solution**: `tests/setup.ts` resets and restores every mock before each test,
+so set the implementation inside `beforeEach` or the test itself.
+
+#### 3. **Environment Variable Pollution**
 
 **Problem**: Tests affecting each other through env vars
 **Solution**: Environment isolation:
@@ -483,22 +366,6 @@ afterEach(() => {
 });
 ```
 
-### Debug Commands
-
-```bash
-# Run with detailed error output
-yarn test --verbose --no-cache
-
-# Debug specific test
-yarn test tests/config.test.ts --verbose
-
-# Run with Jest debugging
-yarn test --detectOpenHandles --forceExit
-
-# Clear Jest cache
-yarn test --clearCache
-```
-
 ## Adding New Tests
 
 ### 1. **Creating a New Test File**
@@ -510,7 +377,7 @@ Follow the naming convention and structure:
  * Description of what this test file covers
  */
 
-import { describe, expect, test, beforeEach, afterEach } from "@jest/globals";
+import { describe, expect, test, beforeEach, afterEach } from "bun:test";
 
 describe("Feature Name", () => {
   beforeEach(() => {
@@ -547,11 +414,12 @@ export function createTestConfig(
 
 ### 3. **Custom Matchers**
 
-Add custom Jest matchers to `tests/setup.ts`:
+Add custom matchers to `tests/setup.ts`:
 
 ```typescript
 expect.extend({
-  toBeValidUrl(received: string) {
+  toBeValidUrl(value: unknown) {
+    const received = String(value);
     let pass = false;
     try {
       new URL(received);
@@ -573,14 +441,12 @@ expect.extend({
 
 ### 4. **Type Definitions**
 
-Add type definitions to `tests/types/jest.d.ts`:
+Add type definitions to `tests/types/matchers.d.ts`:
 
 ```typescript
-declare global {
-  namespace jest {
-    interface Matchers<R> {
-      toBeValidUrl(): R;
-    }
+declare module "bun:test" {
+  interface Matchers<T> {
+    toBeValidUrl(): void;
   }
 }
 ```
@@ -589,11 +455,10 @@ declare global {
 
 ### Regular Tasks
 
-1. **Update Coverage Thresholds**: As code coverage improves, increase thresholds
-2. **Review Test Performance**: Ensure tests run efficiently
-3. **Update Dependencies**: Keep Jest and related packages current
-4. **Refactor Common Patterns**: Extract reusable test utilities
-5. **Documentation Updates**: Keep this README current
+1. **Review Test Performance**: Ensure tests run efficiently
+2. **Update Dependencies**: Keep Bun and related packages current
+3. **Refactor Common Patterns**: Extract reusable test utilities
+4. **Documentation Updates**: Keep this README current
 
 ### Quality Metrics
 

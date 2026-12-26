@@ -3,14 +3,7 @@
  * Tests CLI entry point and process error handling
  */
 
-import {
-  afterEach,
-  beforeEach,
-  describe,
-  expect,
-  jest,
-  test,
-} from "@jest/globals";
+import { afterEach, beforeEach, describe, expect, jest, test } from "bun:test";
 
 // Mock main function from index
 const mockMain = jest.fn<() => Promise<void>>();
@@ -31,9 +24,9 @@ describe("CLI Tests", () => {
     console.error = mockConsoleError;
 
     // Mock process.exit
-    mockProcessExit = jest.spyOn(process, "exit").mockImplementation((() => {
+    mockProcessExit = jest.spyOn(process, "exit").mockImplementation(() => {
       throw new Error("process.exit was called");
-    }) as any);
+    });
 
     // Set up default main mock
     mockMain.mockResolvedValue(undefined);

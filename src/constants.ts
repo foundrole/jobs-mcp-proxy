@@ -39,7 +39,7 @@ export function findPackageJson(): string {
 export function getPackageInfo(): { name: string; version: string } {
   try {
     const pkgJsonPath = findPackageJson();
-    const pkg = JSON.parse(fs.readFileSync(pkgJsonPath, "utf-8")) as any;
+    const pkg = JSON.parse(fs.readFileSync(pkgJsonPath, "utf-8"));
 
     // Return only name and version, fall back to defaults if missing
     if (!pkg.name || !pkg.version) {

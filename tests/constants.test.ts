@@ -6,14 +6,8 @@
 import fs from "node:fs";
 import path from "node:path";
 
-import {
-  afterEach,
-  beforeEach,
-  describe,
-  expect,
-  jest,
-  test,
-} from "@jest/globals";
+import type { Mock } from "bun:test";
+import { afterEach, beforeEach, describe, expect, jest, test } from "bun:test";
 
 // Mock fs and path modules to control file system behavior
 jest.mock("node:fs");
@@ -29,15 +23,15 @@ import {
   USER_AGENT,
 } from "../src/constants.js";
 
-const mockFs = fs as jest.Mocked<typeof fs>;
-const mockPath = path as jest.Mocked<typeof path>;
+const mockFs = jest.mocked(fs);
+const mockPath = jest.mocked(path);
 
 // Store original process values to restore after tests
 const originalCwd = process.cwd;
 const originalArgv = process.argv;
 
 // Create a mock function type for process.cwd
-type MockedProcessCwd = jest.MockedFunction<() => string>;
+type MockedProcessCwd = Mock<() => string>;
 
 describe("Constants Implementation Tests", () => {
   beforeEach(() => {

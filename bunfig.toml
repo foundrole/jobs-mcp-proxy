@@ -1,0 +1,85 @@
+env = false
+
+[install]
+linker = "hoisted"
+peer = false
+
+[test]
+root = "tests"
+preload = ["./tests/setup.ts"]
+
+[fmt]
+printWidth = 80
+tabWidth = 2
+trailingComma = "es5"
+bracketSameLine = true
+endOfLine = "lf"
+ignorePatterns = ["/skills/", "/claude-plugin/skills/"]
+
+[lint]
+plugins = ["eslint-plugin-perfectionist"]
+maxWarnings = 0
+ignorePatterns = ["src/server-catalog.ts"]
+
+[lint.settings.perfectionist]
+ignoreCase = true
+order = "asc"
+type = "natural"
+
+[[lint.overrides]]
+files = ["**/*.ts"]
+
+[lint.overrides.rules]
+"@typescript-eslint/ban-ts-comment" = "off"
+"@typescript-eslint/no-explicit-any" = "off"
+"@typescript-eslint/no-unsafe-argument" = "off"
+"@typescript-eslint/no-unsafe-assignment" = "off"
+"@typescript-eslint/no-unsafe-call" = "off"
+"@typescript-eslint/no-unsafe-member-access" = "off"
+"@typescript-eslint/no-unsafe-return" = "off"
+"@typescript-eslint/no-unused-vars" = "off"
+"@typescript-eslint/consistent-type-imports" = "error"
+"@typescript-eslint/restrict-template-expressions" = [
+  "error",
+  { allowNumber = true },
+]
+"no-restricted-imports" = [
+  "error",
+  { paths = [{ name = "lodash", message = "Importing from lodash is restricted." }, { name = "lodash/fp", message = "Importing from lodash/fp is restricted." }], patterns = [{ group = ["lodash/fp/*"], message = "Importing from lodash/fp/* is restricted." }] },
+]
+"perfectionist/sort-exports" = "error"
+"perfectionist/sort-objects" = "error"
+"perfectionist/sort-imports" = [
+  "error",
+  { groups = [
+    "unknown",
+    "side-effect",
+    ["builtin", "type-builtin"],
+    ["external", "type-external"],
+    ["parent", "type-parent"],
+    ["sibling", "type-sibling", "index", "type-index"],
+    "side-effect-style",
+    "style",
+  ] },
+]
+"perfectionist/sort-interfaces" = [
+  "error",
+  { groups = [
+    "unknown",
+    "required-property",
+    "property",
+    "required-method",
+    "method",
+    "required-multiline-member",
+    "multiline-member",
+    "required-index-signature",
+    "index-signature",
+  ] },
+]
+
+[[lint.overrides]]
+files = ["tests/**/*.ts"]
+
+[lint.overrides.rules]
+"@typescript-eslint/require-await" = "off"
+"@typescript-eslint/unbound-method" = "off"

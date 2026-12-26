@@ -3,14 +3,7 @@
  * Tests the CLI entry point thoroughly with CLI logic simulation
  */
 
-import {
-  afterEach,
-  beforeEach,
-  describe,
-  expect,
-  jest,
-  test,
-} from "@jest/globals";
+import { afterEach, beforeEach, describe, expect, jest, test } from "bun:test";
 
 // Mock main function
 const mockMain = jest.fn<() => Promise<void>>();
@@ -26,9 +19,9 @@ describe("CLI Comprehensive Tests", () => {
     jest.clearAllMocks();
 
     // Setup spies
-    exitSpy = jest.spyOn(process, "exit").mockImplementation((() => {
+    exitSpy = jest.spyOn(process, "exit").mockImplementation(() => {
       throw new Error("process.exit was called");
-    }) as any);
+    });
     consoleErrorSpy = jest.spyOn(console, "error").mockImplementation(() => {});
 
     // Default mock behavior

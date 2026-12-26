@@ -6,7 +6,7 @@ import { UnauthorizedError } from "@modelcontextprotocol/sdk/client/auth.js";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StreamableHTTPClientTransport } from "@modelcontextprotocol/sdk/client/streamableHttp.js";
 
-import { createBrowserOAuth, openInBrowser } from "../dist/browser-oauth.js";
+import { createBrowserOAuth, openInBrowser } from "../src/browser-oauth.ts";
 
 const CATALOG_PATH = new URL("../src/server-catalog.ts", import.meta.url);
 const MICROSOFT_CATALOG_PATH = new URL(
@@ -16,7 +16,7 @@ const MICROSOFT_CATALOG_PATH = new URL(
 
 const serverUrl = process.argv[2];
 if (!serverUrl) {
-  process.stderr.write("Usage: npm run snapshot:tools -- <mcp-server-url>\n");
+  process.stderr.write("Usage: bun run snapshot:catalog <mcp-server-url>\n");
   process.exit(1);
 }
 const oauth = await createBrowserOAuth({
@@ -87,10 +87,10 @@ writeFileSync(
   `${JSON.stringify(catalog.tools, null, 2)}\n`
 );
 execFileSync(
-  "npx",
+  "bun",
   [
-    "prettier",
-    "--write",
+    "fmt",
+    "--no-script",
     fileURLToPath(CATALOG_PATH),
     fileURLToPath(MICROSOFT_CATALOG_PATH),
   ],

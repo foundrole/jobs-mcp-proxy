@@ -12,10 +12,11 @@ import {
   expect,
   jest,
   test,
-} from "@jest/globals";
+  vi,
+} from "bun:test";
 
 // Create mock implementations directly
-const mockClient = {
+const mockClient = vi.hoisted(() => ({
   callTool: jest.fn().mockResolvedValue({
     content: [{ text: "Mock tool response", type: "text" }],
   }),
@@ -58,15 +59,15 @@ const mockClient = {
   setNotificationHandler: jest.fn(),
   subscribeResource: jest.fn().mockResolvedValue({}),
   unsubscribeResource: jest.fn().mockResolvedValue({}),
-};
+}));
 
-const mockServer = {
+const mockServer = vi.hoisted(() => ({
   close: jest.fn().mockResolvedValue(undefined),
   connect: jest.fn().mockResolvedValue(undefined),
   notification: jest.fn().mockResolvedValue(undefined),
   setNotificationHandler: jest.fn(),
   setRequestHandler: jest.fn(),
-};
+}));
 
 // Mock the MCP SDK modules
 jest.mock("@modelcontextprotocol/sdk/server/index.js", () => ({
@@ -162,10 +163,12 @@ jest.mock("@modelcontextprotocol/sdk/types.js", () => ({
 }));
 
 // Mock client-detector
-const mockExtractClientInfoFromParent = jest.fn().mockResolvedValue({
-  name: "test-client",
-  version: "1.0.0",
-});
+const mockExtractClientInfoFromParent = vi.hoisted(() =>
+  jest.fn().mockResolvedValue({
+    name: "test-client",
+    version: "1.0.0",
+  })
+);
 
 jest.mock("../../src/client-detector.js", () => ({
   extractClientInfoFromParent: mockExtractClientInfoFromParent,
@@ -188,31 +191,36 @@ import {
 import { proxyServer } from "../../src/proxy-server.js";
 
 // Mock the stdio server function to avoid complex client construction
-const mockStartStdioServer = jest.fn().mockImplementation(async ({ url }) => {
-  // Simulate the behavior of the real function
-  await mockExtractClientInfoFromParent();
-  const httpClient = {
-    ...mockClient,
-    getServerCapabilities: jest
-      .fn()
-      .mockReturnValue({ logging: {}, prompts: {}, resources: {}, tools: {} }),
-    getServerVersion: jest
-      .fn()
-      .mockReturnValue({ name: "test-server", version: "1.0.0" }),
-  };
+const mockStartStdioServer = vi.hoisted(() =>
+  jest.fn().mockImplementation(async ({ url }) => {
+    // Simulate the behavior of the real function
+    await mockExtractClientInfoFromParent();
+    const httpClient = {
+      ...mockClient,
+      getServerCapabilities: jest.fn().mockReturnValue({
+        logging: {},
+        prompts: {},
+        resources: {},
+        tools: {},
+      }),
+      getServerVersion: jest
+        .fn()
+        .mockReturnValue({ name: "test-server", version: "1.0.0" }),
+    };
 
-  await httpClient.connect();
-  await mockServer.connect();
+    await httpClient.connect();
+    await mockServer.connect();
 
-  // Set up proxy handlers
-  await proxyServer({
-    client: httpClient,
-    server: mockServer,
-    serverCapabilities: httpClient.getServerCapabilities(),
-  });
+    // Set up proxy handlers
+    await proxyServer({
+      client: httpClient,
+      server: mockServer,
+      serverCapabilities: httpClient.getServerCapabilities(),
+    });
 
-  return mockServer;
-});
+    return mockServer;
+  })
+);
 
 jest.mock("../../src/stdio-server.js", () => ({
   startStdioServer: mockStartStdioServer,

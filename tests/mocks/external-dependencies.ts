@@ -2,7 +2,7 @@
  * Mocks for external dependencies used across the codebase
  */
 
-import { jest } from "@jest/globals";
+import { jest } from "bun:test";
 
 // Mock find-process
 export const findProcess = {

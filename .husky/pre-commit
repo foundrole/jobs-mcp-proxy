@@ -23,20 +23,11 @@ trap 'echo ""; echo "⚠️  Interrupt detected..."' INT
 
 echo "🚀 Running pre-commit checks..."
 
-echo ""; echo "🔧 Running TypeScript check..."
-yarn type-check || { echo "❌ TypeScript check failed"; exit 1; }
-
-echo ""; echo "💄 Checking code formatting..."
-yarn prettier:check || { echo "❌ Prettier check failed"; exit 1; }
-
-echo ""; echo "🔍 Running linter..."
-yarn lint || { echo "❌ Linter check failed"; exit 1; }
-
-echo ""; echo "🧪 Running tests..."
-yarn test || { echo "❌ Tests failed"; exit 1; }
+echo ""; echo "🔧 Running types, lint, formatting and tests..."
+bun run check || { echo "❌ Checks failed"; exit 1; }
 
 echo ""; echo "🏗️  Checking build..."
-yarn build || { echo "❌ Build check failed"; exit 1; }
+bun run build || { echo "❌ Build check failed"; exit 1; }
 
 echo ""; echo "✅ All checks passed"
 exit 0

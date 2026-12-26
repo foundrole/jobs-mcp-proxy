@@ -2,7 +2,7 @@
  * Jest setup file for global test configuration
  */
 
-import { jest } from "@jest/globals";
+import { afterAll, afterEach, beforeEach, expect, jest } from "bun:test";
 
 // Set up global mocks for external dependencies
 jest.mock("@modelcontextprotocol/sdk/server/index.js", () =>
@@ -71,8 +71,8 @@ beforeEach(() => {
   // Reset environment variables before each test
   process.env = { ...originalEnv };
 
-  // Clear all mocks
-  jest.clearAllMocks();
+  jest.restoreAllMocks();
+  jest.resetAllMocks();
 
   // Mock console methods by default (tests can override if needed)
   console.error = jest.fn() as any;
@@ -94,12 +94,10 @@ afterAll(() => {
 
 // Custom Jest matchers
 expect.extend({
-  toBeValidUrl(received: string) {
+  toBeValidUrl(value: unknown) {
+    const received = String(value);
     let pass = false;
-    let matcherResult = {
-      message: () => "",
-      pass: false,
-    };
+    let matcherResult: { message: () => string; pass: boolean };
 
     try {
       const url = new URL(received);

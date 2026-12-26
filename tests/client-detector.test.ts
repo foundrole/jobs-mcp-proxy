@@ -12,18 +12,19 @@ import {
   expect,
   jest,
   test,
-} from "@jest/globals";
+  vi,
+} from "bun:test";
 
 // Mock external dependencies
-const mockFindProcess = jest.fn() as jest.Mock;
+const mockFindProcess = vi.hoisted(() => jest.fn());
 jest.mock("find-process", () => ({
   default: mockFindProcess,
 }));
 
 // Mock version extractor
-const mockVersionExtractor = {
-  extractVersion: jest.fn() as jest.Mock,
-};
+const mockVersionExtractor = vi.hoisted(() => ({
+  extractVersion: jest.fn(),
+}));
 jest.mock("../src/version-extractor.js", () => ({
   VersionExtractor: mockVersionExtractor,
 }));

@@ -12,34 +12,35 @@ import {
   expect,
   jest,
   test,
-} from "@jest/globals";
+  vi,
+} from "bun:test";
 
 // Mock fs
-const mockFs = {
+const mockFs = vi.hoisted(() => ({
   readFileSync: jest.fn(),
-};
+}));
 jest.mock("node:fs", () => mockFs);
 
 // Mock path
-const mockPath = {
+const mockPath = vi.hoisted(() => ({
   dirname: jest.fn(),
   join: jest.fn(),
   resolve: jest.fn(),
-};
+}));
 jest.mock("node:path", () => mockPath);
 
 // Mock external dependencies
-const mockWinVersionInfo = jest.fn();
+const mockWinVersionInfo = vi.hoisted(() => jest.fn());
 jest.mock("win-version-info", () => mockWinVersionInfo);
 
-const mockElfy = {
+const mockElfy = vi.hoisted(() => ({
   parse: jest.fn(),
-};
+}));
 jest.mock("elfy", () => mockElfy);
 
-const mockPlist = {
+const mockPlist = vi.hoisted(() => ({
   parse: jest.fn(),
-};
+}));
 jest.mock("plist", () => mockPlist);
 
 import { VersionExtractor } from "../src/version-extractor.js";

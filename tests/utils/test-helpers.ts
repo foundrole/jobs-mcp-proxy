@@ -4,7 +4,8 @@
 
 import type { ProxyConfig } from "~/index";
 
-import { jest } from "@jest/globals";
+import type { Mock } from "bun:test";
+import { jest } from "bun:test";
 
 /**
  * Creates a valid ProxyConfig for testing
@@ -43,10 +44,10 @@ export function cleanupTestEnvironment(keys: string[]): void {
  * Mock implementation for the mcp-proxy startStdioServer function
  */
 export function createMockStdioServer(): {
-  mockStartStdioServer: jest.MockedFunction<any>;
+  mockStartStdioServer: Mock<any>;
   mockServerType: { HTTPStream: string };
 } {
-  const mockStartStdioServer = jest.fn() as jest.MockedFunction<any>;
+  const mockStartStdioServer = jest.fn() as Mock<any>;
   const mockServerType = { HTTPStream: "HTTPStream" };
 
   return {

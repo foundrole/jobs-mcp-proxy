@@ -1,6 +1,6 @@
 // @ts-nocheck - module mocks stand in for SDK classes
 
-import { beforeEach, describe, expect, jest, test } from "@jest/globals";
+import { beforeEach, describe, expect, jest, test } from "bun:test";
 
 jest.mock("@modelcontextprotocol/sdk/client/index.js", () => ({
   Client: jest.fn(),

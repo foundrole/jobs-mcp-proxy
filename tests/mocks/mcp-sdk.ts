@@ -2,7 +2,7 @@
  * Comprehensive mocks for @modelcontextprotocol/sdk
  */
 
-import { jest } from "@jest/globals";
+import { jest } from "bun:test";
 
 // Mock transport classes - ensure they behave like constructors
 export const StdioServerTransport = jest.fn().mockImplementation(function (
