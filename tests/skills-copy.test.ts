@@ -16,16 +16,20 @@ const filesUnder = (dir: string): string[] =>
     .sort();
 
 describe("plugin skills", () => {
-  it("ships identical guidance and references in both plugin roots", () => {
+  it("ships identical guidance in both plugin roots, except the file whose full text the Claude directory refuses", () => {
+    const shorterForClaude = [
+      join("foundrole-job-search", "references", "search-criteria.md"),
+    ];
     const files = filesUnder(claudeSkills);
+    const differing = files.filter(
+      (file) =>
+        readFileSync(join(rootSkills, file), "utf8") !==
+        readFileSync(join(claudeSkills, file), "utf8")
+    );
 
     expect(files.length).toBeGreaterThan(0);
     expect(filesUnder(rootSkills)).toEqual(files);
-    for (const file of files) {
-      expect(readFileSync(join(rootSkills, file), "utf8")).toBe(
-        readFileSync(join(claudeSkills, file), "utf8")
-      );
-    }
+    expect(differing).toEqual(shorterForClaude);
   });
 
   it("ships every relative Markdown reference linked from the skills", () => {
