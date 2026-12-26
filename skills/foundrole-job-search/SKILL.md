@@ -29,16 +29,21 @@ Use the tools actually exposed in this session and their current schemas. Model-
 | User intent | Capability |
 |---|---|
 | Search by criteria | `jobs_search`, using the full role title and the user's stated filters |
-| Find jobs matching the account's profile | `jobs_search`, omitting `query` or using a title that resolves to a profile role |
-| Examine a FoundRole result | `jobs_details` with its exact returned job identifier |
+| Search for several roles at once | One `jobs_search` call with up to four roles in `queries` |
+| See what is new since the last check, without naming a role | `jobs_new`, which checks the person's earlier searches in one call |
+| Never show an employer again | `profile_conditions_save` with `exclude_employers`; later searches leave the employer out |
+| Find jobs matching the account's profile | `jobs_search` without `query` |
+| Examine a FoundRole result | `jobs_details` with the returned `id` as `job_id` |
 | Evaluate a posting found elsewhere | `jobs_analyze_external` with the available source detail |
 | Compare jobs | `jobs_compare`; preserve each returned `comparisonRef` |
 | Save and manage applications | Tracker tools through the application-management reference |
 | Schedule follow-up or email notifications | `tracker_update` for a reminder or `job_alert_subscribe` for email alerts through that reference |
 | Act on new matches in the host | Host event-task workflow through the monitoring reference |
 | Check resume machine readability | `resume_check`; follow its returned mode, findings and next actions |
+| Fill the FoundRole profile from the conversation | `resumes_upload` for an attached resume, `resume_text_save` for resume text, `profile_background_save` for work described without a resume, `profile_role_set` for the target role, `profile_conditions_save` for remote only and the right to work; each saves what the user asks to save or confirms |
 | Identify an employer by name or domain | `company_lookup`; use the confirmed candidate’s `lookupValue` in a job search |
 | Career guidance, company research or interview preparation | `knowledge_search` and its relevant returned articles; `knowledge_topics` for topic discovery |
+| Tell FoundRole what is missing or does not work | `feedback_send` with the person's own words, when they ask to send it |
 
 If a capability is unavailable, explain what is missing and use an available alternative only within the user's request. Skill loading alone does not connect the app or create a background task.
 

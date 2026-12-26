@@ -2,13 +2,18 @@
 
 **Remote jobs & resume tailoring**
 
-FoundRole is an AI job search and job application tracker. Find jobs near you, remote jobs, work-from-home and part-time jobs from company career pages in any country, with pay against market rates, a ghost-job risk grade, and, for US jobs, visa sponsorship history and E-Verify status. Add your resume for a match score and the skills you're missing, paste any job link to analyze it, compare jobs side by side, and see how hiring software reads your resume with the resume checker. Track applications from Saved to Offered with notes and follow-up reminders, and get daily, weekly, or monthly job alerts.
+FoundRole is an AI job search and job application tracker. Find jobs near you, remote jobs, work-from-home and part-time jobs from company career pages in any country, with pay against market rates, a ghost-job risk grade, and, for US jobs, visa sponsorship history and E-Verify status. Search several roles at once and ask what is new since your last check. Add your resume or describe your work in the chat for a match score and the skills you're missing, paste any job link to analyze it, compare jobs side by side, and see how hiring software reads your resume with the resume checker. Track applications from Saved to Offered with notes and follow-up reminders, and get daily, weekly, or monthly job alerts.
 
 ## What it does
 
 **Search live openings.** Query by job title or skill, location and
 distance, salary floor, posting date, full-time or part-time, and remote or on-site
-work. Results carry the posting's own facts plus FoundRole's analysis of them.
+work. Results carry the posting's own facts plus FoundRole's analysis of them. One
+request can name up to four roles, and employers the user does not want to see can be
+left out of one search or of every later one.
+
+**See what is new.** A request for new jobs that names no role checks the searches the
+user ran in the last 30 days and lists only the jobs that arrived after the last check.
 
 **Pick the right role.** When the user's words could mean several roles, FoundRole
 lists the matching roles with their open-job counts in the place searched. The user can pick a role for this search or ask to save it for later. FoundRole can also clarify an employer or place.
@@ -18,7 +23,11 @@ does not provide: how the advertised pay compares with FoundRole's salary
 benchmarks, whether the listing shows ghost-job signals, and whether the employer
 has a record of sponsoring work visas (H-1B filings, E-Verify enrolment).
 
-**Match against a resume.** When the signed-in account has a completed profile,
+**Fill the profile in the chat.** The user attaches a resume, pastes its text or
+describes their work in their own words. The saved skills, jobs, education and
+certificates are what later searches compare jobs with.
+
+**Match against the profile.** When the signed-in account has skills on its profile,
 results carry a personal match score and an explanation of what fits and what is
 missing.
 
@@ -39,9 +48,12 @@ deadlines, salary offered and contacts live on the tracked record.
 **Stay on top of it.** Follow-up reminders attach to a tracked job. A standing
 search can become an email alert so new matches arrive without asking again.
 
-**Answer market questions.** A knowledge search covers FoundRole's own company
-profiles, salary benchmarks, visa-sponsorship records and market landing pages for
-named employers, cities and job titles.
+**Answer career questions.** A knowledge search covers FoundRole's published career
+guides and the page that explains how its figures are computed. Naming an employer adds
+FoundRole's profile pages of that employer.
+
+**Hear from users.** A user can ask to send the FoundRole team a message from the
+conversation.
 
 ## Authentication
 
@@ -64,10 +76,15 @@ place has only the openings its employers publish on their own career sites, so 
 small town or country can return few results. Remote roles are matched against the
 location scope of the search: a remote job appears for the countries it is open to.
 
-**Personal match scores need a resume.** Search with the profile role or omit
-the title to get a personalised feed. If the account has no role, the response
-may ask what kind of work the user is looking for. Results can include a profile
-setup link when more information is needed to score matches.
+**Personal match scores need skills on the profile.** They come from a resume or from
+what the user describes in the chat. A search without a title returns a personalised
+feed. If the account has no role, the response may ask what kind of work the user is
+looking for. Results can include a profile setup link when more information is needed
+to score matches.
+
+**Reading the saved profile and resume needs permission.** Without it the answer carries
+a link to a FoundRole page where the user gives the permission with one press. The app
+stays connected.
 
 **Screened lists are shortened on free accounts.** Search itself is not gated, and
 the screening filters — remote work, visa sponsorship, a salary floor, posting risk,
@@ -80,9 +97,8 @@ never silent.
 FoundRole, the analysis works from the URL and posting details passed in. Facts
 absent from that text are reported as unknown rather than inferred.
 
-**Pagination is cursor-based.** A follow-up page is fetched by passing back the
-returned cursor and nothing else. Re-sending the original search parameters
-alongside a cursor is not supported.
+**A search returns one answer.** There is no next page. The answer links to the same
+search on the FoundRole website for the rest of the list.
 
 **Ghost-job and salary judgements are estimates.** They are computed from
 FoundRole's own data and are decision support, not a guarantee about any employer

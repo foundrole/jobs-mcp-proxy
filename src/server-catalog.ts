@@ -113,7 +113,7 @@ export const SERVER_CATALOG: ServerCatalog = {
         name: "learn_about_foundrole",
         title: "Learn about a FoundRole feature",
         description:
-          "Explain a FoundRole capability (job tracker, H1B salary data, AI job search) from the site's own feature pages.",
+          "Explain a FoundRole capability (job tracker, H1B salary data, AI job search) from FoundRole's published articles and its methodology page.",
         arguments: [
           {
             name: "question",
@@ -269,7 +269,7 @@ export const SERVER_CATALOG: ServerCatalog = {
         title: "Foundrole job search: SKILL.md",
         uri: "skill://foundrole-job-search/SKILL.md",
         mimeType: "application/octet-stream",
-        size: 5371,
+        size: 6145,
       },
       {
         name: "skill://foundrole-job-search/agents/openai.yaml",
@@ -304,14 +304,14 @@ export const SERVER_CATALOG: ServerCatalog = {
         title: "Foundrole job search: references/profile-recommendations.md",
         uri: "skill://foundrole-job-search/references/profile-recommendations.md",
         mimeType: "application/octet-stream",
-        size: 2906,
+        size: 3320,
       },
       {
         name: "skill://foundrole-job-search/references/search-criteria.md",
         title: "Foundrole job search: references/search-criteria.md",
         uri: "skill://foundrole-job-search/references/search-criteria.md",
         mimeType: "application/octet-stream",
-        size: 2336,
+        size: 4679,
       },
       {
         name: "skill://foundrole-job-search/references/search-recovery.md",
@@ -325,7 +325,7 @@ export const SERVER_CATALOG: ServerCatalog = {
         title: "Foundrole resume check: SKILL.md",
         uri: "skill://foundrole-resume-check/SKILL.md",
         mimeType: "application/octet-stream",
-        size: 5607,
+        size: 5817,
       },
       {
         name: "skill://foundrole-resume-check/agents/openai.yaml",
@@ -339,7 +339,7 @@ export const SERVER_CATALOG: ServerCatalog = {
         title: "Foundrole resume workflows: SKILL.md",
         uri: "skill://foundrole-resume-workflows/SKILL.md",
         mimeType: "application/octet-stream",
-        size: 2792,
+        size: 5841,
       },
       {
         name: "skill://foundrole-resume-workflows/agents/openai.yaml",
@@ -368,7 +368,7 @@ export const SERVER_CATALOG: ServerCatalog = {
         name: "tracker_list",
         title: "List tracked jobs",
         description:
-          "Lists the user's tracked jobs with optional filtering and pagination.\n\n**Input:**\n- `status`: Filter by status (saved, applied, interviewing, offered, archived)\n- `active_reminders`: Only tracked jobs with a reminder, ordered by the soonest reminder\n- `limit`: Number of results per page (default 20, max 50)\n- `offset`: Number of results to skip (default 0)\n\n**Output:**\nReturns a list of tracked jobs grouped by status with pagination info. A tracked FoundRole job's\n`job.estimatedSalary` is FoundRole's pay estimate; the response attributes it once, in\n`figureSources`: `source` (FoundRole), `methodologyUrl` (the FoundRole page that\nexplains how it is computed) and the estimate's `basis`, whose posting count is each job's\nestimatedSalary.sampleSize and whose match is each job's estimatedSalary.basedOn.\n\nEach tracked job carries `daysSinceApplied`, the whole days since its applied date in the user's time\nzone. A job still at the applied status also carries `followUpDay`: the latest follow-up point it has\nreached (7, 14 and 21 days after applying), null before the first one. `appliedDateUnknown` is\ntrue for a job at the applied status with no stored applied date, unless the person said they do not\nremember it: FoundRole never fills that date in by itself, it comes from the person, and tracker_update\nstores it in `applied_at` or, when they do not remember it, in `applied_date_declined`. FoundRole never moves or\narchives a tracked job by itself.\n",
+          "Lists the user's tracked jobs with optional filtering and pagination.\n\n**Input:**\n- `status`: Filter by status (saved, applied, interviewing, offered, archived)\n- `active_reminders`: Only tracked jobs with a reminder, ordered by the soonest reminder\n- `limit`: Number of results per page (default 20, max 50)\n- `offset`: Number of results to skip (default 0)\n\n**Output:**\nReturns a list of tracked jobs with pagination info. Jobs that wait on the person carry `needsAction` and come\nfirst; `needsActionCount` is how many there are across all pages. A tracked FoundRole job's\n`job.estimatedSalary` is FoundRole's pay estimate; the response attributes it once, in\n`figureSources`: `source` (FoundRole), `methodologyUrl` (the FoundRole page that\nexplains how it is computed) and the estimate's `basis`, whose posting count is each job's\nestimatedSalary.sampleSize and whose match is each job's estimatedSalary.basedOn.\n\nEach tracked job carries `daysSinceApplied`, the whole days since its applied date in the user's time\nzone. A job still at the applied status also carries `followUpDay`: the latest follow-up point it has\nreached (7, 14 and 21 days after applying), null before the first one. `appliedDateUnknown` is\ntrue for a job at the applied status with no stored applied date, unless the person said they do not\nremember it: FoundRole never fills that date in by itself, it comes from the person, and tracker_update\nstores it in `applied_at` or, when they do not remember it, in `applied_date_declined`. FoundRole never moves or\narchives a tracked job by itself.\n",
         inputSchema: {
           type: "object",
           properties: {
@@ -412,6 +412,32 @@ export const SERVER_CATALOG: ServerCatalog = {
                 subStatus: {
                   type: ["string", "null"],
                 },
+                stage: {
+                  type: "string",
+                  enum: [
+                    "saved",
+                    "applied",
+                    "replies",
+                    "interviews",
+                    "archive",
+                  ],
+                  description:
+                    "Column of the FoundRole tracker this job stands in.",
+                },
+                interviewAt: {
+                  type: ["string", "null"],
+                  description:
+                    "Interview date of a job at the interviewing status, past dates included.",
+                },
+                declinedAt: {
+                  type: ["string", "null"],
+                  description:
+                    "When a job the employer declined was moved to that state.",
+                },
+                closed: {
+                  type: "boolean",
+                  description: "True when the employer has closed the posting.",
+                },
                 notes: {
                   type: ["string", "null"],
                 },
@@ -420,6 +446,8 @@ export const SERVER_CATALOG: ServerCatalog = {
                 },
                 deadline: {
                   type: ["string", "null"],
+                  description:
+                    "Last day to apply: a plain date, or a moment when a time is stored.",
                 },
                 salaryOffered: {
                   type: ["number", "null"],
@@ -487,6 +515,33 @@ export const SERVER_CATALOG: ServerCatalog = {
                   subStatus: {
                     type: ["string", "null"],
                   },
+                  stage: {
+                    type: "string",
+                    enum: [
+                      "saved",
+                      "applied",
+                      "replies",
+                      "interviews",
+                      "archive",
+                    ],
+                    description:
+                      "Column of the FoundRole tracker this job stands in.",
+                  },
+                  interviewAt: {
+                    type: ["string", "null"],
+                    description:
+                      "Interview date of a job at the interviewing status, past dates included.",
+                  },
+                  declinedAt: {
+                    type: ["string", "null"],
+                    description:
+                      "When a job the employer declined was moved to that state.",
+                  },
+                  closed: {
+                    type: "boolean",
+                    description:
+                      "True when the employer has closed the posting.",
+                  },
                   notes: {
                     type: ["string", "null"],
                   },
@@ -495,6 +550,8 @@ export const SERVER_CATALOG: ServerCatalog = {
                   },
                   deadline: {
                     type: ["string", "null"],
+                    description:
+                      "Last day to apply: a plain date, or a moment when a time is stored.",
                   },
                   salaryOffered: {
                     type: ["number", "null"],
@@ -545,6 +602,11 @@ export const SERVER_CATALOG: ServerCatalog = {
                     description:
                       "Latest follow-up point, in days after applying, that a job still at the applied status has reached; null before the first point and for every other status. FoundRole never moves or archives a job by itself.",
                   },
+                  needsAction: {
+                    type: "boolean",
+                    description:
+                      "True when the job waits on the person: a saved job that closes within a week, an application with no reply that is due a follow-up, or an interview with no date or a past date. These jobs come first in the list.",
+                  },
                   job: {
                     type: ["object", "null"],
                   },
@@ -564,6 +626,9 @@ export const SERVER_CATALOG: ServerCatalog = {
             totalCount: {
               type: "integer",
             },
+            needsActionCount: {
+              type: "integer",
+            },
             hasMore: {
               type: "boolean",
             },
@@ -580,6 +645,9 @@ export const SERVER_CATALOG: ServerCatalog = {
                   type: "boolean",
                 },
                 limit: {
+                  type: "integer",
+                },
+                offset: {
                   type: "integer",
                 },
               },
@@ -750,7 +818,13 @@ export const SERVER_CATALOG: ServerCatalog = {
             },
             experience_months: {
               type: ["integer", "null"],
-              description: "Minimum required experience in months, when stated",
+              description:
+                "Minimum required experience in months, when stated as a requirement",
+            },
+            preferred_experience_months: {
+              type: ["integer", "null"],
+              description:
+                "Preferred or nice-to-have experience in months, when the posting only prefers it",
             },
             client_extraction: {
               type: ["object", "null"],
@@ -987,6 +1061,32 @@ export const SERVER_CATALOG: ServerCatalog = {
                 subStatus: {
                   type: ["string", "null"],
                 },
+                stage: {
+                  type: "string",
+                  enum: [
+                    "saved",
+                    "applied",
+                    "replies",
+                    "interviews",
+                    "archive",
+                  ],
+                  description:
+                    "Column of the FoundRole tracker this job stands in.",
+                },
+                interviewAt: {
+                  type: ["string", "null"],
+                  description:
+                    "Interview date of a job at the interviewing status, past dates included.",
+                },
+                declinedAt: {
+                  type: ["string", "null"],
+                  description:
+                    "When a job the employer declined was moved to that state.",
+                },
+                closed: {
+                  type: "boolean",
+                  description: "True when the employer has closed the posting.",
+                },
                 notes: {
                   type: ["string", "null"],
                 },
@@ -995,6 +1095,8 @@ export const SERVER_CATALOG: ServerCatalog = {
                 },
                 deadline: {
                   type: ["string", "null"],
+                  description:
+                    "Last day to apply: a plain date, or a moment when a time is stored.",
                 },
                 salaryOffered: {
                   type: ["number", "null"],
@@ -1062,6 +1164,33 @@ export const SERVER_CATALOG: ServerCatalog = {
                   subStatus: {
                     type: ["string", "null"],
                   },
+                  stage: {
+                    type: "string",
+                    enum: [
+                      "saved",
+                      "applied",
+                      "replies",
+                      "interviews",
+                      "archive",
+                    ],
+                    description:
+                      "Column of the FoundRole tracker this job stands in.",
+                  },
+                  interviewAt: {
+                    type: ["string", "null"],
+                    description:
+                      "Interview date of a job at the interviewing status, past dates included.",
+                  },
+                  declinedAt: {
+                    type: ["string", "null"],
+                    description:
+                      "When a job the employer declined was moved to that state.",
+                  },
+                  closed: {
+                    type: "boolean",
+                    description:
+                      "True when the employer has closed the posting.",
+                  },
                   notes: {
                     type: ["string", "null"],
                   },
@@ -1070,6 +1199,8 @@ export const SERVER_CATALOG: ServerCatalog = {
                   },
                   deadline: {
                     type: ["string", "null"],
+                    description:
+                      "Last day to apply: a plain date, or a moment when a time is stored.",
                   },
                   salaryOffered: {
                     type: ["number", "null"],
@@ -1120,6 +1251,11 @@ export const SERVER_CATALOG: ServerCatalog = {
                     description:
                       "Latest follow-up point, in days after applying, that a job still at the applied status has reached; null before the first point and for every other status. FoundRole never moves or archives a job by itself.",
                   },
+                  needsAction: {
+                    type: "boolean",
+                    description:
+                      "True when the job waits on the person: a saved job that closes within a week, an application with no reply that is due a follow-up, or an interview with no date or a past date. These jobs come first in the list.",
+                  },
                   job: {
                     type: ["object", "null"],
                   },
@@ -1139,6 +1275,9 @@ export const SERVER_CATALOG: ServerCatalog = {
             totalCount: {
               type: "integer",
             },
+            needsActionCount: {
+              type: "integer",
+            },
             hasMore: {
               type: "boolean",
             },
@@ -1155,6 +1294,9 @@ export const SERVER_CATALOG: ServerCatalog = {
                   type: "boolean",
                 },
                 limit: {
+                  type: "integer",
+                },
+                offset: {
                   type: "integer",
                 },
               },
@@ -1303,6 +1445,32 @@ export const SERVER_CATALOG: ServerCatalog = {
                 subStatus: {
                   type: ["string", "null"],
                 },
+                stage: {
+                  type: "string",
+                  enum: [
+                    "saved",
+                    "applied",
+                    "replies",
+                    "interviews",
+                    "archive",
+                  ],
+                  description:
+                    "Column of the FoundRole tracker this job stands in.",
+                },
+                interviewAt: {
+                  type: ["string", "null"],
+                  description:
+                    "Interview date of a job at the interviewing status, past dates included.",
+                },
+                declinedAt: {
+                  type: ["string", "null"],
+                  description:
+                    "When a job the employer declined was moved to that state.",
+                },
+                closed: {
+                  type: "boolean",
+                  description: "True when the employer has closed the posting.",
+                },
                 notes: {
                   type: ["string", "null"],
                 },
@@ -1311,6 +1479,8 @@ export const SERVER_CATALOG: ServerCatalog = {
                 },
                 deadline: {
                   type: ["string", "null"],
+                  description:
+                    "Last day to apply: a plain date, or a moment when a time is stored.",
                 },
                 salaryOffered: {
                   type: ["number", "null"],
@@ -1378,6 +1548,33 @@ export const SERVER_CATALOG: ServerCatalog = {
                   subStatus: {
                     type: ["string", "null"],
                   },
+                  stage: {
+                    type: "string",
+                    enum: [
+                      "saved",
+                      "applied",
+                      "replies",
+                      "interviews",
+                      "archive",
+                    ],
+                    description:
+                      "Column of the FoundRole tracker this job stands in.",
+                  },
+                  interviewAt: {
+                    type: ["string", "null"],
+                    description:
+                      "Interview date of a job at the interviewing status, past dates included.",
+                  },
+                  declinedAt: {
+                    type: ["string", "null"],
+                    description:
+                      "When a job the employer declined was moved to that state.",
+                  },
+                  closed: {
+                    type: "boolean",
+                    description:
+                      "True when the employer has closed the posting.",
+                  },
                   notes: {
                     type: ["string", "null"],
                   },
@@ -1386,6 +1583,8 @@ export const SERVER_CATALOG: ServerCatalog = {
                   },
                   deadline: {
                     type: ["string", "null"],
+                    description:
+                      "Last day to apply: a plain date, or a moment when a time is stored.",
                   },
                   salaryOffered: {
                     type: ["number", "null"],
@@ -1436,6 +1635,11 @@ export const SERVER_CATALOG: ServerCatalog = {
                     description:
                       "Latest follow-up point, in days after applying, that a job still at the applied status has reached; null before the first point and for every other status. FoundRole never moves or archives a job by itself.",
                   },
+                  needsAction: {
+                    type: "boolean",
+                    description:
+                      "True when the job waits on the person: a saved job that closes within a week, an application with no reply that is due a follow-up, or an interview with no date or a past date. These jobs come first in the list.",
+                  },
                   job: {
                     type: ["object", "null"],
                   },
@@ -1455,6 +1659,9 @@ export const SERVER_CATALOG: ServerCatalog = {
             totalCount: {
               type: "integer",
             },
+            needsActionCount: {
+              type: "integer",
+            },
             hasMore: {
               type: "boolean",
             },
@@ -1471,6 +1678,9 @@ export const SERVER_CATALOG: ServerCatalog = {
                   type: "boolean",
                 },
                 limit: {
+                  type: "integer",
+                },
+                offset: {
                   type: "integer",
                 },
               },
@@ -1574,6 +1784,32 @@ export const SERVER_CATALOG: ServerCatalog = {
                 subStatus: {
                   type: ["string", "null"],
                 },
+                stage: {
+                  type: "string",
+                  enum: [
+                    "saved",
+                    "applied",
+                    "replies",
+                    "interviews",
+                    "archive",
+                  ],
+                  description:
+                    "Column of the FoundRole tracker this job stands in.",
+                },
+                interviewAt: {
+                  type: ["string", "null"],
+                  description:
+                    "Interview date of a job at the interviewing status, past dates included.",
+                },
+                declinedAt: {
+                  type: ["string", "null"],
+                  description:
+                    "When a job the employer declined was moved to that state.",
+                },
+                closed: {
+                  type: "boolean",
+                  description: "True when the employer has closed the posting.",
+                },
                 notes: {
                   type: ["string", "null"],
                 },
@@ -1582,6 +1818,8 @@ export const SERVER_CATALOG: ServerCatalog = {
                 },
                 deadline: {
                   type: ["string", "null"],
+                  description:
+                    "Last day to apply: a plain date, or a moment when a time is stored.",
                 },
                 salaryOffered: {
                   type: ["number", "null"],
@@ -1649,6 +1887,33 @@ export const SERVER_CATALOG: ServerCatalog = {
                   subStatus: {
                     type: ["string", "null"],
                   },
+                  stage: {
+                    type: "string",
+                    enum: [
+                      "saved",
+                      "applied",
+                      "replies",
+                      "interviews",
+                      "archive",
+                    ],
+                    description:
+                      "Column of the FoundRole tracker this job stands in.",
+                  },
+                  interviewAt: {
+                    type: ["string", "null"],
+                    description:
+                      "Interview date of a job at the interviewing status, past dates included.",
+                  },
+                  declinedAt: {
+                    type: ["string", "null"],
+                    description:
+                      "When a job the employer declined was moved to that state.",
+                  },
+                  closed: {
+                    type: "boolean",
+                    description:
+                      "True when the employer has closed the posting.",
+                  },
                   notes: {
                     type: ["string", "null"],
                   },
@@ -1657,6 +1922,8 @@ export const SERVER_CATALOG: ServerCatalog = {
                   },
                   deadline: {
                     type: ["string", "null"],
+                    description:
+                      "Last day to apply: a plain date, or a moment when a time is stored.",
                   },
                   salaryOffered: {
                     type: ["number", "null"],
@@ -1707,6 +1974,11 @@ export const SERVER_CATALOG: ServerCatalog = {
                     description:
                       "Latest follow-up point, in days after applying, that a job still at the applied status has reached; null before the first point and for every other status. FoundRole never moves or archives a job by itself.",
                   },
+                  needsAction: {
+                    type: "boolean",
+                    description:
+                      "True when the job waits on the person: a saved job that closes within a week, an application with no reply that is due a follow-up, or an interview with no date or a past date. These jobs come first in the list.",
+                  },
                   job: {
                     type: ["object", "null"],
                   },
@@ -1726,6 +1998,9 @@ export const SERVER_CATALOG: ServerCatalog = {
             totalCount: {
               type: "integer",
             },
+            needsActionCount: {
+              type: "integer",
+            },
             hasMore: {
               type: "boolean",
             },
@@ -1742,6 +2017,9 @@ export const SERVER_CATALOG: ServerCatalog = {
                   type: "boolean",
                 },
                 limit: {
+                  type: "integer",
+                },
+                offset: {
                   type: "integer",
                 },
               },
@@ -1816,7 +2094,7 @@ export const SERVER_CATALOG: ServerCatalog = {
         name: "job_alert_subscribe",
         title: "Create a job alert",
         description:
-          'Subscribes the authenticated user to job alerts for a specific saved job search.\n\n**Input:**\n- `job_search_id`: The job search identifier to subscribe to (required). Accepts either the job search UUID or the composite job ID returned by `jobs_search` / `jobs_details` (format: "seo_id--job_search_id").\n- `delivery`: digest, fast (optional). Fast email is not available on every account and needs enough new matches for the exact saved search. Unsupported fast selection returns a validation error and keeps the existing delivery mode.\n- `frequency`: Alert frequency — one of daily, weekly, monthly (optional, defaults to "weekly")\n\n**Output:**\nReturns the created or updated job alert with id, status, and frequency, beside the user\'s current job alerts in the same shape and order as the first page of `job_alert_list`.\nIdempotent: calling this tool for an already-subscribed search updates the existing alert without creating a duplicate. An existing active alert with the same query text, location, company and filters, and at least the same radius, is returned instead of a new one, with the requested frequency applied to it.\nA user keeps one alert per query and place. When they already have an active alert for the same query and place with other filters, radius or sort, this tool changes that alert to the new search instead of adding a second one: the returned `jobAlert.id` is the existing alert, `jobSearchId` is the new search, and `message` says the alert was changed.\n\n**Delivery:**\nDigest alerts arrive together in one email, one section per query and place. Opted-in fast alerts are sent separately while the account has them: matches found overnight arrive in one morning email at the hour the user usually starts the day, and later matches follow at least 3 hours after the previous email, up to 3 emails per local day. A fast email carries only jobs found since the previous one, never a job already sent to the user, a role from the same employer sent in the last 30 days, or a job in the user\'s tracker. When the account no longer has fast alerts they return to the ordinary digest and retain the saved fast preference. Each section applies every filter and the sort of its saved search, the same way `jobs_search` does for that account. A job appears in the digest once, even when it matches several alerts, and no email is sent when there are no new matches. The digest follows the most frequent alert, and arrives less often when the user has not used FoundRole for a while.\n',
+          'Subscribes the authenticated user to job alerts for a specific saved job search.\n\n**Input:**\n- `job_search_id`: The job search identifier to subscribe to (required). Accepts either the job search UUID or the composite job ID returned by `jobs_search` / `jobs_details` (format: "seo_id--job_search_id").\n- `delivery`: digest, fast (optional). Fast email is not available on every account and needs enough new matches for the exact saved search. Unsupported fast selection returns a validation error and keeps the existing delivery mode.\n- `frequency`: Alert frequency — one of daily, weekly, monthly (optional, defaults to "weekly")\n\n**Output:**\nReturns the created or updated job alert with id, status, and frequency, beside the user\'s current job alerts in the same shape and order as the first page of `job_alert_list`.\nIdempotent: calling this tool for an already-subscribed search updates the existing alert without creating a duplicate. An existing active alert with the same query text, location, company and filters, and at least the same radius, is returned instead of a new one, with the requested frequency applied to it.\nA user keeps one alert per query and place. When they already have an active alert for the same query and place with other filters or a wider radius, this tool changes that alert to the new search instead of adding a second one: the returned `jobAlert.id` is the existing alert, `jobSearchId` is the new search, and `message` says the alert was changed.\n\n**Delivery:**\nDigest alerts arrive together in one email, one section per query and place. Opted-in fast alerts are sent separately while the account has them: matches found overnight arrive in one morning email at the hour the user usually starts the day, and later matches follow at least 3 hours after the previous email, up to 3 emails per local day. A fast email carries only jobs found since the previous one, never a job already sent to the user, a role from the same employer sent in the last 30 days, or a job in the user\'s tracker. When the account no longer has fast alerts they return to the ordinary digest and retain the saved fast preference. Each section applies every filter of its saved search, the same way `jobs_search` does for that account, and lists the jobs by relevance, or by salary or match when the search was saved with that sort. A job appears in the digest once, even when it matches several alerts, and no email is sent when there are no new matches. The digest follows the most frequent alert, and arrives less often when the user has not used FoundRole for a while.\n',
         inputSchema: {
           type: "object",
           properties: {
@@ -2147,7 +2425,7 @@ export const SERVER_CATALOG: ServerCatalog = {
         name: "jobs_search",
         title: "Search jobs",
         description:
-          "Searches current job listings by the user's explicit criteria or by fit to their FoundRole profile.\nFor a search expressed in another language, the English query and the original role or skill words are searched together. The English query faithfully translates the whole phrase, including specialty, skills, seniority and qualifiers such as working student, temporary, helper, part-time, export or the named area. Location and other structured constraints are separate filters.\nResults may be filtered by location, company, and how recently a job was posted.\n\nEach result carries an `id` and `resultItemId`; jobs_details takes that `id` with the corresponding\n`result_item_id` and returns the job's full description, requirements, and benefits. One call returns one answer: there is no next page, and the\nresponse links to the same search on the FoundRole website for the rest of the list.\n\nAn omitted query or a query that resolves to a profile role returns the user's personalized feed,\nranked by fit and subject to the supplied filters. Other queries search the general catalog with\ntheir explicit criteria. A feed that is still being prepared returns a processing status, and an\naccount without a role can receive a role question. With no named location, a personalized feed\ncan cover the whole country when the local supply for the role is limited. The `searchedPlace`\nfield identifies its actual area, and `coverage` reports nearby and country-wide supply.\nThe effective role, when available, appears in savedRole. Its explicitlySaved field identifies\nan account selection. The role can otherwise be inferred from the profile. A search that names\na different role leaves the account's selections unchanged. A search without a location runs in the place saved on the account, widened to its\ncountry when few jobs are posted near that city; an account with no saved place searches where the\nuser is now when the client reports it, otherwise the default country. Such a response names the place\nsearched as searchedPlace. A query represents work the user explicitly names. Search results are available\nalongside an optional `roleSaveOffer` to save the resolved role, pending user confirmation.\nIts careerProfileId is the career_profile_id argument of profile_role_set.\nA response for a request that names no exact role can carry a guide\nquestion the widget shows to the user. Job details include\nFoundRole salary benchmarks, H-1B sponsorship signals, E-Verify status, and job-trust analysis;\nlist-level employer signals follow the user's current entitlements. Pay estimates, real-or-ghost\ngrades and visa records are FoundRole figures, attributed once per response in\n`figureSources`: `source` (FoundRole), `methodologyUrl` (the FoundRole page\nthat explains how they are computed) and, for each kind of figure the listed jobs carry\n(`estimatedSalary`, `ghostScore`, and `visaRecords` for h1bSponsor, eVerify\nand h1bPetitions), its `basis` (what it is computed from) and section link; knowledge_search returns\nthe same explanation. A pay estimate's posting count is that job's estimatedSalary.sampleSize, and\nestimatedSalary.basedOn names the postings it was built from (the same role in the same area, or a\nwider match when that area has too few). A false\nh1bSponsor or eVerify means no record was found in those files, not that the employer does not\nsponsor; a job without them carries no visa claim.\n\nConstraints in the user's request — remote-only work, H1B sponsorship, a minimum salary,\na minimum match grade — are the search parameters remote, h1b_sponsors_only,\nsalary_floor, and min_match. The search enforces only constraints passed as parameters; a constraint left out\nof the call is not applied to the result set.\n\nGeneral results are ordered by relevance to the query. The sort parameter (score, posted_at, match, salary) replaces\nthat order: posted_at orders by posting date and does not rank by fit to the query, salary orders by pay and\nmatch by personal fit. posted_days_ago is a posting window: it removes every job older than the window from\nthe answer, so a narrow window can leave the answer empty.\n\nJob type, work mode, required education, experience level, benefits, bonuses, employers to include or\nexclude, and the search radius are the parameters employment_types, work_modes, education,\nexperience_levels, benefits, bonuses_only, companies, exclude_companies and radius. Remote and hybrid\nare independent work modes. A job that does not state the\nfiltered attribute is left out while that filter is set. One brand inside a company is hiring_brand\nnext to company.\n\nA company name that several employers share covers all of them, and the response names each with its\ndomain; an employer's domain in place of a name (company, companies or exclude_companies) means that\nemployer alone.\n\nA typed search returns only jobs of the requested profession: the job title names it, or the job is very close to it\nin meaning, which covers synonyms and titles in other languages. An answer with fewer than 4\ncards includes availability in the requested place, its country and for remote work. If removing one filter increases local\navailability, the answer names the filter and gives the resulting count.\n\nFor searches without a typed query, the answer may be widened when fewer than 4 jobs match.\nEach added job carries `widened`,\nthe condition that was widened (window, radius, hybrid). A search limited by posted_days_ago adds\njobs from the next longer window, up to no window; a city search that matched nothing adds jobs within\n100 miles; a remote search adds hybrid jobs in its place. Jobs that met the request as asked\ncome first, and `widening` states how many there were and what each step added. Experience level, job type, pay floor,\nemployer, visa sponsorship and every other filter are never widened.\n\nEvery filter (including sort, min_match, h1b_sponsors_only, salary_floor, remote, work_modes, benefits, bonuses_only, companies, exclude_companies and every sort) applies on every plan, signed in or not.\nWithout Pro one answer lists the first 4 matching jobs and states how many further jobs\nmatch; seeing the full list of matching jobs is the Pro benefit.\n",
+          "Searches current job listings by the user's explicit criteria or by fit to their FoundRole profile.\nFor a search expressed in another language, the English query and the original role or skill words are searched together. The English query faithfully translates the whole phrase, including specialty, skills, seniority and qualifiers such as working student, temporary, helper, part-time, export or the named area. Location and other structured constraints are separate filters.\nResults may be filtered by location, company, and how recently a job was posted.\n\nEach result carries an `id` and `resultItemId`; jobs_details takes them as `job_id` and\n`result_item_id` and returns the job's full description, requirements, and benefits. One call returns one answer: there is no next page, and the\nresponse links to the same search on the FoundRole website for the rest of the list.\n\n`queries` holds up to 4 different roles for one call. Each role is searched on its own with the same place and\nfilters and counts as one search. The jobs of the answer are divided between the roles and come grouped by role, a job found for\ntwo roles is listed once, and `roles` gives each role's count and its link to the same search on the website.\n\nJobs of the employers the user asked not to see (saved with profile_conditions_save) are left out of every\nanswer, except when the call names an employer. The answer lists those employers.\n\nAn omitted query returns the user's personalized feed, subject to the supplied filters: jobs of the profile role\nand related jobs, ordered by closeness to that role, the personal match where one is known and the distance of\nthe place. Roles the user chose come before roles suggested from the resume. A query, including one that names a profile role, searches the general catalog by its own words and\nexplicit criteria. A job carries a personal match only when the FoundRole profile has skills, from a resume or\nsaved in the conversation, and the job states enough skills to compare; other jobs have no match value. A feed that is still being prepared returns a processing status, and an\naccount without a role can receive a role question. With no named location, a personalized feed\ncan cover the whole country when the local supply for the role is limited. The `searchedPlace`\nfield identifies its actual area, and `coverage` reports nearby and country-wide supply.\nThe effective role, when available, appears in savedRole. Its explicitlySaved field identifies\nan account selection. The role can otherwise be inferred from the profile. A search that names\na different role leaves the account's selections unchanged. A search without a location runs in the place saved on the account, widened to its\ncountry when few jobs are posted near that city; an account with no saved place searches where the\nuser is now when the client reports it, otherwise the default country. Such a response names the place\nsearched as searchedPlace. A query represents work the user explicitly names. Search results are available\nalongside an optional `roleSaveOffer` to save the resolved role, pending user confirmation.\nIts careerProfileId is the career_profile_id argument of profile_role_set.\nA response for a request that names no exact role can carry a guide\nquestion the widget shows to the user. Job details include\nFoundRole salary benchmarks, H-1B sponsorship signals, E-Verify status, and job-trust analysis;\nlist-level employer signals follow the user's current entitlements. Pay estimates, real-or-ghost\ngrades and visa records are FoundRole figures, attributed once per response in\n`figureSources`: `source` (FoundRole), `methodologyUrl` (the FoundRole page\nthat explains how they are computed) and, for each kind of figure the listed jobs carry\n(`estimatedSalary`, `ghostScore`, and `visaRecords` for h1bSponsor, eVerify\nand h1bPetitions), its `basis` (what it is computed from) and section link; knowledge_search returns\nthe same explanation. A pay estimate's posting count is that job's estimatedSalary.sampleSize, and\nestimatedSalary.basedOn names the postings it was built from (the same role in the same area, or a\nwider match when that area has too few). A false\nh1bSponsor or eVerify means no record was found in those files, not that the employer does not\nsponsor; a job without them carries no visa claim.\n\nConstraints in the user's request — remote-only work, H1B sponsorship, a minimum salary,\na minimum match grade — are the search parameters remote, h1b_sponsors_only,\nsalary_floor, and min_match. The search enforces only constraints passed as parameters; a constraint left out\nof the call is not applied to the result set.\n\nQuery results are ordered by relevance to the query. The sort parameter (score, posted_at, match, salary)\nsets the order: posted_at with a query keeps the relevance order (the jobs that fit the query first, recent ones preferred among them, not in strict date order) and without a query orders by posting date, salary orders by pay and\nmatch by personal fit, with jobs without a match value last. In the personalized feed, posted_at and salary\nlist the jobs of the profile role before related jobs. posted_days_ago is a posting window;\na search without it covers every open job. When fewer than 4 jobs in the window fit a typed query well,\nwell fitting jobs up to 30 days old stand before the weaker recent ones, and each carries `widened`.\n\nJob type, work mode, required education, experience level, benefits, bonuses, employers to include or\nexclude, and the search radius are the parameters employment_types, work_modes, education,\nexperience_levels, benefits, bonuses_only, companies, exclude_companies and radius. Remote and hybrid\nare independent work modes. A job that does not state the\nfiltered attribute is left out while that filter is set. One brand inside a company is hiring_brand\nnext to company.\n\nA company name that several employers share covers all of them, and the response names each with its\ndomain; an employer's domain in place of a name (company, companies or exclude_companies) means that\nemployer alone.\n\nA typed search leaves out jobs far in meaning from the query. Jobs whose title names the requested work come first; when\nfew of them meet the filters, jobs of neighbouring professions follow, and each job title shows which one it is. An answer with fewer than 4\ncards includes availability in the requested place, its country and for remote work. If removing one filter increases local\navailability, the answer names the filter and gives the resulting count.\n\nFor searches without a typed query, the answer may also be widened when fewer than 4 jobs match.\nEach added job carries `widened`,\nthe condition that was widened (window, radius, hybrid). A search limited by posted_days_ago adds\njobs from the next longer window, up to no window; a city search that matched nothing adds jobs within\n100 miles; a remote search adds hybrid jobs in its place. Jobs that met the request as asked\ncome first, and `widening` states how many there were and what each step added. Experience level, job type, pay floor,\nemployer, visa sponsorship and every other filter are never widened.\n\nEvery filter (including sort, min_match, h1b_sponsors_only, salary_floor, remote, work_modes, benefits, bonuses_only, companies, exclude_companies) and every sort applies to every search. min_match and\nthe match order need skills on the FoundRole profile.\nAn answer lists the first matching jobs and states how many more match; the same search continues on the FoundRole website.\n",
         inputSchema: {
           type: "object",
           properties: {
@@ -2159,12 +2437,32 @@ export const SERVER_CATALOG: ServerCatalog = {
             original_language: {
               type: "string",
               description:
-                "ISO 639-1 language code for original_query, such as fr, es, de or pt. This pair applies to a non-empty query.",
+                "ISO 639-1 code of the user’s language, such as fr, es, de or pt. Without original_query it names the language of query.",
             },
             query: {
               type: "string",
               description:
                 "English job title or skill phrase. A translation preserves every role qualifier in the original phrase. An omitted query uses the profile.",
+            },
+            queries: {
+              type: "array",
+              items: {
+                type: "string",
+              },
+              minItems: 1,
+              maxItems: 4,
+              description:
+                'Up to 4 different roles to search in one call, one English role per item, such as ["registered nurse", "medical assistant"]. Used in place of query. More roles take another call. Other words for the same role are not a different role.',
+            },
+            original_queries: {
+              type: "array",
+              items: {
+                type: "string",
+              },
+              minItems: 1,
+              maxItems: 4,
+              description:
+                "The user’s own non-English words for the roles in queries, in the same order, one for each item, up to 4.",
             },
             location: {
               type: "string",
@@ -2185,7 +2483,7 @@ export const SERVER_CATALOG: ServerCatalog = {
               minimum: 1,
               maximum: 365,
               description:
-                "Posting window in days (1-365): every job posted earlier than that many days ago is removed from the answer, so a narrow window can leave the answer empty.",
+                "Posting window in days (1-365). When fewer than 4 jobs in it fit a typed query well, well fitting jobs up to 30 days old are added, marked with `widened`.",
             },
             remote: {
               type: "boolean",
@@ -2204,15 +2502,15 @@ export const SERVER_CATALOG: ServerCatalog = {
             },
             min_match: {
               type: "string",
-              enum: ["A", "A-", "B+", "B", "B-", "C+", "C"],
+              enum: ["A", "B", "C", "A-", "B+", "B-", "C+"],
               description:
-                "Filter: lowest personal FoundRole match grade to keep, the same letter each job shows in insights.match.grade. A and A- are rare even for a strong resume; B keeps good and strong matches; C+ also keeps fair ones. Needs a resume on the account.",
+                "Filter: lowest personal FoundRole match grade to keep, the same letter each job shows in insights.match.grade: A, B, C, from the best down. A keeps only the closest matches; B keeps good and strong matches; C also keeps fair ones. The letters with a sign belong to the former scale and are read as the nearest of these three. Needs skills on the FoundRole profile, from a resume or saved in the conversation.",
             },
             sort: {
               type: "string",
               enum: ["score", "posted_at", "match", "salary"],
               description:
-                "Result order (score, posted_at, match, salary): score is relevance to the query and the order of every request that sets no sort; posted_at orders by posting date and does not rank by fit to the query; salary is highest pay first; match is best personal fit first and needs a resume.",
+                "Result order (score, posted_at, match, salary): score is relevance to the query, or fit to the profile role without a query, and the order of every request that sets no sort; posted_at with a query keeps the relevance order (the jobs that fit the query first, recent ones preferred among them, not in strict date order) and without a query orders by posting date; salary is highest pay first; match is best personal fit first and needs skills on the FoundRole profile.",
             },
             employment_types: {
               type: "array",
@@ -2279,7 +2577,7 @@ export const SERVER_CATALOG: ServerCatalog = {
               },
               maxItems: 10,
               description:
-                'Filter: benefit names such as "health insurance", "401k" or "parental leave"; a job qualifies only when it states every listed benefit. Names that match no known benefit are ignored.',
+                'Filter: up to 10 benefit names such as "health insurance", "401k" or "parental leave"; a job qualifies only when it states every listed benefit. Names that match no known benefit are ignored.',
             },
             bonuses_only: {
               type: "boolean",
@@ -2293,7 +2591,7 @@ export const SERVER_CATALOG: ServerCatalog = {
               },
               maxItems: 20,
               description:
-                "Filter: official company names; a job from any of them qualifies, across every job board each employer posts on. Next to company, a job has to match both; hiring_brand narrows company only.",
+                "Filter: up to 20 official company names or exact lookupValues from company_lookup; a job from any of them qualifies, across every job board each employer posts on. Next to company, a job has to match both; hiring_brand narrows company only.",
             },
             exclude_companies: {
               type: "array",
@@ -2302,7 +2600,7 @@ export const SERVER_CATALOG: ServerCatalog = {
               },
               maxItems: 20,
               description:
-                "Filter: official company names whose jobs are removed from the results, across every job board each employer posts on.",
+                "Filter: up to 20 official company names or exact lookupValues from company_lookup whose jobs are removed from the results, across every job board each employer posts on. Employers saved with profile_conditions_save are left out without being named here.",
             },
             radius: {
               type: "integer",
@@ -2322,6 +2620,7 @@ export const SERVER_CATALOG: ServerCatalog = {
               type: "array",
               items: {
                 type: "object",
+                required: ["id"],
                 properties: {
                   id: {
                     type: "string",
@@ -2467,11 +2766,18 @@ export const SERVER_CATALOG: ServerCatalog = {
                                 params: {
                                   type: ["object", "null"],
                                 },
+                                ceilingGrade: {
+                                  type: ["string", "null"],
+                                },
                               },
                             },
                           },
                           insufficientData: {
                             type: "boolean",
+                          },
+                          unscoredReason: {
+                            type: ["string", "null"],
+                            enum: ["THIN_POSTING", "NOT_COMPARED", null],
                           },
                           matchedCount: {
                             type: "integer",
@@ -2509,9 +2815,6 @@ export const SERVER_CATALOG: ServerCatalog = {
                               skillScore: {
                                 type: ["number", "null"],
                               },
-                              seniorityMultiplier: {
-                                type: ["number", "null"],
-                              },
                               userRank: {
                                 type: ["integer", "null"],
                               },
@@ -2527,14 +2830,8 @@ export const SERVER_CATALOG: ServerCatalog = {
                               scoredSkillCount: {
                                 type: ["integer", "null"],
                               },
-                              weightedDenominator: {
-                                type: ["number", "null"],
-                              },
                               alignmentKind: {
                                 type: ["string", "null"],
-                              },
-                              alignmentMultiplier: {
-                                type: ["number", "null"],
                               },
                               jobCareerProfileId: {
                                 type: ["integer", "null"],
@@ -2893,6 +3190,11 @@ export const SERVER_CATALOG: ServerCatalog = {
                     type: ["string", "null"],
                     enum: ["window", "radius", "hybrid", null],
                   },
+                  looser: {
+                    type: "boolean",
+                    description:
+                      "Newer than the widened jobs listed before it, and a weaker fit to the query",
+                  },
                   resultItemId: {
                     type: ["string", "null"],
                   },
@@ -2908,8 +3210,10 @@ export const SERVER_CATALOG: ServerCatalog = {
                   coverLetterSubject: {
                     type: ["string", "null"],
                   },
+                  searchedRole: {
+                    type: ["string", "null"],
+                  },
                 },
-                required: ["id"],
               },
             },
             figureSources: {
@@ -3057,6 +3361,9 @@ export const SERVER_CATALOG: ServerCatalog = {
                 hidden: {
                   type: "integer",
                 },
+                total: {
+                  type: "integer",
+                },
                 hiddenAtLeast: {
                   type: "boolean",
                 },
@@ -3110,6 +3417,116 @@ export const SERVER_CATALOG: ServerCatalog = {
                 },
                 name: {
                   type: "string",
+                },
+              },
+            },
+            roles: {
+              type: "array",
+              items: {
+                type: "object",
+                required: ["query", "shown"],
+                properties: {
+                  query: {
+                    type: "string",
+                  },
+                  shown: {
+                    type: "integer",
+                  },
+                  total: {
+                    type: ["integer", "null"],
+                  },
+                  totalAtLeast: {
+                    type: "boolean",
+                  },
+                  lowRelevanceNotice: {
+                    type: ["string", "null"],
+                  },
+                  repeatedNotice: {
+                    type: ["string", "null"],
+                  },
+                  continueUrl: {
+                    type: ["string", "null"],
+                  },
+                  widening: {
+                    type: ["object", "null"],
+                    properties: {
+                      askedCount: {
+                        type: "integer",
+                      },
+                      steps: {
+                        type: "array",
+                        items: {
+                          type: "object",
+                          properties: {
+                            step: {
+                              type: "string",
+                              enum: ["window", "radius", "hybrid"],
+                            },
+                            from: {
+                              type: ["integer", "string", "null"],
+                            },
+                            to: {
+                              type: ["integer", "string", "null"],
+                            },
+                            added: {
+                              type: "integer",
+                            },
+                          },
+                        },
+                      },
+                      shown: {
+                        type: "integer",
+                      },
+                      hiddenCount: {
+                        type: "integer",
+                      },
+                      leftOut: {
+                        type: "integer",
+                      },
+                      reason: {
+                        type: "string",
+                        enum: ["empty", "short"],
+                      },
+                      conditions: {
+                        type: "array",
+                        items: {
+                          type: "object",
+                          properties: {
+                            condition: {
+                              type: "string",
+                              enum: [
+                                "posted_days_ago",
+                                "radius",
+                                "work_location_types",
+                              ],
+                            },
+                            asked: {
+                              type: ["string", "null"],
+                            },
+                            used: {
+                              type: ["string", "null"],
+                            },
+                            added: {
+                              type: "integer",
+                            },
+                            reason: {
+                              type: "string",
+                              enum: ["empty", "short"],
+                            },
+                          },
+                        },
+                      },
+                    },
+                  },
+                  jobSearchId: {
+                    type: ["string", "null"],
+                  },
+                  resultBatchId: {
+                    type: ["string", "null"],
+                  },
+                  newSince: {
+                    type: "string",
+                  },
                 },
               },
             },
@@ -3315,6 +3732,1144 @@ export const SERVER_CATALOG: ServerCatalog = {
         },
       },
       {
+        name: "jobs_new",
+        title: "New jobs since your last check",
+        description:
+          'Lists the jobs that are new since the user\'s last check, over all the job searches the user ran in this app before.\nIt answers a request for new or fresh jobs that names no role, such as "anything new for me today?", in one call.\n\nFoundRole remembers the searches run with jobs_search or checked here in the last 30 days. The same words,\nplace and employers are one search, checked with its latest filters. The searches of the latest day come first, and one answer\nchecks up to 10 of them. `searchesNotChecked` counts the rest.\nA search that names its role, place or filters is jobs_search.\n\nA job is new when FoundRole received it after the last check of that search. Checks less than 12 hours old belong to\nthe current visit, so a second question on the same day still compares with the visit before.\n\nThe jobs come grouped by search. `roles` gives for each search its name (words, place, employers), how many jobs are new,\nthe time of the last check (`newSince`) and a link that opens the whole search, new and older jobs, on the FoundRole website.\nA search can have new jobs that this answer only counts. `searchesWithNothingNew` names the searches without new jobs. A job found by two searches is listed once.\nJobs of the employers the user asked not to see are left out.\n',
+        inputSchema: {
+          type: "object",
+          properties: {},
+          $schema: "https://json-schema.org/draft/2020-12/schema",
+          additionalProperties: false,
+        },
+        outputSchema: {
+          type: "object",
+          properties: {
+            jobs: {
+              type: "array",
+              items: {
+                type: "object",
+                required: ["id"],
+                properties: {
+                  id: {
+                    type: "string",
+                  },
+                  title: {
+                    type: ["string", "null"],
+                  },
+                  companyName: {
+                    type: ["string", "null"],
+                  },
+                  location: {
+                    type: ["string", "null"],
+                  },
+                  salary: {
+                    type: ["string", "null"],
+                  },
+                  url: {
+                    type: ["string", "null"],
+                  },
+                  logoUrl: {
+                    type: ["string", "null"],
+                  },
+                  link: {
+                    type: ["string", "null"],
+                  },
+                  description: {
+                    type: ["string", "null"],
+                  },
+                  skills: {
+                    type: "array",
+                    items: {
+                      type: "string",
+                    },
+                  },
+                  benefits: {
+                    type: "array",
+                    items: {
+                      type: "string",
+                    },
+                  },
+                  bonuses: {
+                    type: "array",
+                    items: {
+                      type: "string",
+                    },
+                  },
+                  requirements: {
+                    type: "array",
+                    items: {
+                      type: "string",
+                    },
+                  },
+                  employmentType: {
+                    type: ["string", "null"],
+                  },
+                  workLocationType: {
+                    type: ["string", "null"],
+                  },
+                  estimatedSalary: {
+                    type: ["object", "null"],
+                    properties: {
+                      median: {
+                        type: ["number", "null"],
+                      },
+                      p25: {
+                        type: ["number", "null"],
+                      },
+                      p75: {
+                        type: ["number", "null"],
+                      },
+                      min: {
+                        type: ["number", "null"],
+                      },
+                      max: {
+                        type: ["number", "null"],
+                      },
+                      currency: {
+                        type: ["string", "null"],
+                      },
+                      sampleSize: {
+                        type: ["integer", "null"],
+                      },
+                      basedOn: {
+                        type: ["string", "null"],
+                      },
+                      updatedAt: {
+                        type: ["string", "null"],
+                      },
+                    },
+                  },
+                  salaryBand: {
+                    type: ["object", "null"],
+                    properties: {
+                      min: {
+                        type: "number",
+                      },
+                      max: {
+                        type: "number",
+                      },
+                    },
+                  },
+                  companySize: {
+                    type: ["string", "null"],
+                  },
+                  companyWebsite: {
+                    type: ["string", "null"],
+                  },
+                  category: {
+                    type: ["string", "null"],
+                  },
+                  subcategory: {
+                    type: ["string", "null"],
+                  },
+                  postedAt: {
+                    type: ["string", "null"],
+                  },
+                  insights: {
+                    type: ["object", "null"],
+                    properties: {
+                      match: {
+                        type: ["object", "null"],
+                        properties: {
+                          score: {
+                            type: ["integer", "null"],
+                          },
+                          grade: {
+                            type: ["string", "null"],
+                          },
+                          gradeConfidence: {
+                            type: ["string", "null"],
+                          },
+                          gradeReasons: {
+                            type: "array",
+                            items: {
+                              type: "object",
+                              properties: {
+                                code: {
+                                  type: "string",
+                                },
+                                severity: {
+                                  type: "string",
+                                },
+                                params: {
+                                  type: ["object", "null"],
+                                },
+                                ceilingGrade: {
+                                  type: ["string", "null"],
+                                },
+                              },
+                            },
+                          },
+                          insufficientData: {
+                            type: "boolean",
+                          },
+                          unscoredReason: {
+                            type: ["string", "null"],
+                            enum: ["THIN_POSTING", "NOT_COMPARED", null],
+                          },
+                          matchedCount: {
+                            type: "integer",
+                          },
+                          missingRequired: {
+                            type: "array",
+                            items: {
+                              type: "string",
+                            },
+                          },
+                          missingRequiredTotal: {
+                            type: "integer",
+                          },
+                          requiredTotal: {
+                            type: "integer",
+                          },
+                          matchedRequiredCount: {
+                            type: "integer",
+                          },
+                          missingNice: {
+                            type: "array",
+                            items: {
+                              type: "string",
+                            },
+                          },
+                          missingNiceTotal: {
+                            type: "integer",
+                          },
+                          seniorityMatch: {
+                            type: ["string", "null"],
+                          },
+                          breakdown: {
+                            type: ["object", "null"],
+                            properties: {
+                              skillScore: {
+                                type: ["number", "null"],
+                              },
+                              userRank: {
+                                type: ["integer", "null"],
+                              },
+                              jobRank: {
+                                type: ["integer", "null"],
+                              },
+                              userTrack: {
+                                type: ["string", "null"],
+                              },
+                              jobTrack: {
+                                type: ["string", "null"],
+                              },
+                              scoredSkillCount: {
+                                type: ["integer", "null"],
+                              },
+                              alignmentKind: {
+                                type: ["string", "null"],
+                              },
+                              jobCareerProfileId: {
+                                type: ["integer", "null"],
+                              },
+                              jobCareerSpecializationId: {
+                                type: ["integer", "null"],
+                              },
+                            },
+                          },
+                        },
+                      },
+                      h1bSponsor: {
+                        type: ["boolean", "null"],
+                      },
+                      employerFilingHistory: {
+                        type: ["object", "null"],
+                        properties: {
+                          id: {
+                            type: "string",
+                          },
+                          subject: {
+                            type: ["object", "null"],
+                            properties: {
+                              id: {
+                                type: "string",
+                              },
+                              domainDictionaryId: {
+                                type: "string",
+                              },
+                              name: {
+                                type: "string",
+                              },
+                              domain: {
+                                type: "string",
+                              },
+                            },
+                          },
+                          attribution: {
+                            type: "string",
+                            enum: ["FILED_BY"],
+                          },
+                          bindingStatus: {
+                            type: "string",
+                            enum: ["LEGACY_UNREVIEWED", "UNRESOLVED"],
+                          },
+                          availability: {
+                            type: "string",
+                            enum: [
+                              "AVAILABLE",
+                              "NO_FILINGS",
+                              "UNRESOLVED_EMPLOYER",
+                              "NOT_READY",
+                            ],
+                          },
+                          coverage: {
+                            type: "array",
+                            items: {
+                              type: "object",
+                              properties: {
+                                id: {
+                                  type: "string",
+                                },
+                                fiscalYear: {
+                                  type: "integer",
+                                },
+                                quarter: {
+                                  type: "integer",
+                                },
+                              },
+                            },
+                          },
+                          currentPeriod: {
+                            type: ["object", "null"],
+                            properties: {
+                              id: {
+                                type: "string",
+                              },
+                              label: {
+                                type: "string",
+                              },
+                              startFiscalYear: {
+                                type: "integer",
+                              },
+                              startQuarter: {
+                                type: "integer",
+                              },
+                              endFiscalYear: {
+                                type: "integer",
+                              },
+                              endQuarter: {
+                                type: "integer",
+                              },
+                              coveredQuarters: {
+                                type: "array",
+                                items: {
+                                  type: "object",
+                                  properties: {
+                                    id: {
+                                      type: "string",
+                                    },
+                                    fiscalYear: {
+                                      type: "integer",
+                                    },
+                                    quarter: {
+                                      type: "integer",
+                                    },
+                                  },
+                                },
+                              },
+                              complete: {
+                                type: "boolean",
+                              },
+                            },
+                          },
+                          current: {
+                            type: ["object", "null"],
+                            properties: {
+                              id: {
+                                type: "string",
+                              },
+                              filings: {
+                                type: "integer",
+                              },
+                              workerPositions: {
+                                type: "integer",
+                              },
+                            },
+                          },
+                          history: {
+                            type: "object",
+                            properties: {
+                              id: {
+                                type: "string",
+                              },
+                              access: {
+                                type: "string",
+                                enum: [
+                                  "AVAILABLE",
+                                  "RESTRICTED",
+                                  "UNAVAILABLE",
+                                ],
+                              },
+                              points: {
+                                type: ["array", "null"],
+                                items: {
+                                  type: "object",
+                                  properties: {
+                                    id: {
+                                      type: "string",
+                                    },
+                                    filings: {
+                                      type: "integer",
+                                    },
+                                    workerPositions: {
+                                      type: "integer",
+                                    },
+                                    period: {
+                                      type: ["object", "null"],
+                                      properties: {
+                                        id: {
+                                          type: "string",
+                                        },
+                                        label: {
+                                          type: "string",
+                                        },
+                                        startFiscalYear: {
+                                          type: "integer",
+                                        },
+                                        startQuarter: {
+                                          type: "integer",
+                                        },
+                                        endFiscalYear: {
+                                          type: "integer",
+                                        },
+                                        endQuarter: {
+                                          type: "integer",
+                                        },
+                                        coveredQuarters: {
+                                          type: "array",
+                                          items: {
+                                            type: "object",
+                                            properties: {
+                                              id: {
+                                                type: "string",
+                                              },
+                                              fiscalYear: {
+                                                type: "integer",
+                                              },
+                                              quarter: {
+                                                type: "integer",
+                                              },
+                                            },
+                                          },
+                                        },
+                                        complete: {
+                                          type: "boolean",
+                                        },
+                                      },
+                                    },
+                                  },
+                                },
+                              },
+                            },
+                          },
+                          wageLevel: {
+                            type: "object",
+                            properties: {
+                              id: {
+                                type: "string",
+                              },
+                              period: {
+                                type: ["object", "null"],
+                                properties: {
+                                  id: {
+                                    type: "string",
+                                  },
+                                  label: {
+                                    type: "string",
+                                  },
+                                  startFiscalYear: {
+                                    type: "integer",
+                                  },
+                                  startQuarter: {
+                                    type: "integer",
+                                  },
+                                  endFiscalYear: {
+                                    type: "integer",
+                                  },
+                                  endQuarter: {
+                                    type: "integer",
+                                  },
+                                  coveredQuarters: {
+                                    type: "array",
+                                    items: {
+                                      type: "object",
+                                      properties: {
+                                        id: {
+                                          type: "string",
+                                        },
+                                        fiscalYear: {
+                                          type: "integer",
+                                        },
+                                        quarter: {
+                                          type: "integer",
+                                        },
+                                      },
+                                    },
+                                  },
+                                  complete: {
+                                    type: "boolean",
+                                  },
+                                },
+                              },
+                              sampleSize: {
+                                type: "integer",
+                              },
+                              availability: {
+                                type: "string",
+                                enum: [
+                                  "AVAILABLE",
+                                  "NO_FILINGS",
+                                  "INSUFFICIENT_SAMPLE",
+                                  "NOT_STATED",
+                                  "NOT_READY",
+                                  "UNRESOLVED_EMPLOYER",
+                                ],
+                              },
+                              breakdown: {
+                                type: ["object", "null"],
+                                properties: {
+                                  level1Pct: {
+                                    type: ["number", "null"],
+                                  },
+                                  level2Pct: {
+                                    type: ["number", "null"],
+                                  },
+                                  level3Pct: {
+                                    type: ["number", "null"],
+                                  },
+                                  level4Pct: {
+                                    type: ["number", "null"],
+                                  },
+                                  notStatedPct: {
+                                    type: ["number", "null"],
+                                  },
+                                },
+                              },
+                            },
+                          },
+                        },
+                      },
+                      h1bPetitions: {
+                        type: ["object", "null"],
+                        properties: {
+                          count: {
+                            type: ["integer", "null"],
+                          },
+                          workers: {
+                            type: ["integer", "null"],
+                          },
+                          fiscalPeriod: {
+                            type: ["string", "null"],
+                          },
+                        },
+                      },
+                      eVerify: {
+                        type: ["boolean", "null"],
+                      },
+                      ghostScore: {
+                        type: ["object", "null"],
+                        properties: {
+                          grade: {
+                            type: ["string", "null"],
+                          },
+                          confidence: {
+                            type: ["string", "null"],
+                          },
+                        },
+                      },
+                      h1bHistory: {
+                        type: "array",
+                        items: {
+                          type: "object",
+                          properties: {
+                            fiscalPeriod: {
+                              type: "string",
+                            },
+                            petitions: {
+                              type: "integer",
+                            },
+                            workers: {
+                              type: "integer",
+                            },
+                          },
+                        },
+                      },
+                    },
+                  },
+                  source: {
+                    type: "string",
+                    enum: ["external", "foundrole"],
+                  },
+                  lastSeenAt: {
+                    type: ["string", "null"],
+                  },
+                  trackedJob: {
+                    type: ["object", "null"],
+                  },
+                  descriptionSnippet: {
+                    type: ["string", "null"],
+                  },
+                  related: {
+                    type: "boolean",
+                  },
+                  widened: {
+                    type: ["string", "null"],
+                    enum: ["window", "radius", "hybrid", null],
+                  },
+                  looser: {
+                    type: "boolean",
+                    description:
+                      "Newer than the widened jobs listed before it, and a weaker fit to the query",
+                  },
+                  resultItemId: {
+                    type: ["string", "null"],
+                  },
+                  tailoringUrl: {
+                    type: ["string", "null"],
+                  },
+                  coverLetterUrl: {
+                    type: ["string", "null"],
+                  },
+                  tailoringSubject: {
+                    type: ["string", "null"],
+                  },
+                  coverLetterSubject: {
+                    type: ["string", "null"],
+                  },
+                  searchedRole: {
+                    type: ["string", "null"],
+                  },
+                },
+              },
+            },
+            figureSources: {
+              type: ["object", "null"],
+              properties: {
+                source: {
+                  type: "string",
+                  enum: ["FoundRole"],
+                },
+                methodologyUrl: {
+                  type: "string",
+                },
+                estimatedSalary: {
+                  type: "object",
+                  properties: {
+                    basis: {
+                      type: "string",
+                    },
+                    methodologyUrl: {
+                      type: "string",
+                    },
+                  },
+                },
+                ghostScore: {
+                  type: "object",
+                  properties: {
+                    basis: {
+                      type: "string",
+                    },
+                    methodologyUrl: {
+                      type: "string",
+                    },
+                  },
+                },
+                visaRecords: {
+                  type: "object",
+                  properties: {
+                    basis: {
+                      type: "string",
+                    },
+                    methodologyUrl: {
+                      type: "string",
+                    },
+                    falseMeans: {
+                      type: "string",
+                    },
+                  },
+                },
+              },
+            },
+            resultSetId: {
+              type: ["string", "null"],
+            },
+            resultBatchId: {
+              type: ["string", "null"],
+            },
+            jobSearchId: {
+              type: ["string", "null"],
+            },
+            statusOrder: {
+              type: "array",
+              items: {
+                type: "string",
+              },
+            },
+            trackerWebUrl: {
+              type: "string",
+            },
+            profileSetupUrl: {
+              type: ["string", "null"],
+            },
+            profileSetupState: {
+              type: ["string", "null"],
+            },
+            profileSetupMessage: {
+              type: ["string", "null"],
+            },
+            feedKind: {
+              type: "string",
+            },
+            profileSetupQuestion: {
+              type: ["string", "null"],
+            },
+            roleQuestion: {
+              type: ["string", "null"],
+            },
+            totalCount: {
+              type: "integer",
+            },
+            coverage: {
+              type: ["object", "null"],
+              properties: {
+                roleName: {
+                  type: ["string", "null"],
+                },
+                placeName: {
+                  type: "string",
+                },
+                countryName: {
+                  type: ["string", "null"],
+                },
+                exactNearby: {
+                  type: "integer",
+                },
+                exactInCountry: {
+                  type: ["integer", "null"],
+                },
+                remoteOpenToCountry: {
+                  type: "integer",
+                },
+                withoutFilters: {
+                  type: ["integer", "null"],
+                },
+                state: {
+                  type: "string",
+                  enum: [
+                    "enough",
+                    "few_nearby",
+                    "related_only",
+                    "related_off_empty",
+                    "none_in_country",
+                    "filtered_out",
+                  ],
+                },
+              },
+            },
+            feedStatus: {
+              type: ["string", "null"],
+            },
+            lowRelevanceNotice: {
+              type: ["string", "null"],
+            },
+            revalidating: {
+              type: "boolean",
+            },
+            continueUrl: {
+              type: "string",
+            },
+            preview: {
+              type: ["object", "null"],
+              properties: {
+                shown: {
+                  type: "integer",
+                },
+                hidden: {
+                  type: "integer",
+                },
+                total: {
+                  type: "integer",
+                },
+                hiddenAtLeast: {
+                  type: "boolean",
+                },
+                continueUrl: {
+                  type: ["string", "null"],
+                },
+              },
+            },
+            onboardingBanner: {
+              type: ["object", "null"],
+              properties: {
+                title: {
+                  type: "string",
+                },
+                body: {
+                  type: "string",
+                },
+                buttonLabel: {
+                  type: "string",
+                },
+                url: {
+                  type: "string",
+                },
+              },
+            },
+            savedRole: {
+              type: ["object", "null"],
+              properties: {
+                careerProfileId: {
+                  type: "integer",
+                },
+                name: {
+                  type: "string",
+                },
+                usedForThisSearch: {
+                  type: "boolean",
+                },
+                explicitlySaved: {
+                  type: "boolean",
+                  description:
+                    "Whether the authenticated account explicitly selected this role",
+                },
+              },
+            },
+            roleSaveOffer: {
+              type: "object",
+              required: ["careerProfileId", "name"],
+              properties: {
+                careerProfileId: {
+                  type: "integer",
+                },
+                name: {
+                  type: "string",
+                },
+              },
+            },
+            roles: {
+              type: "array",
+              items: {
+                type: "object",
+                required: ["query", "shown"],
+                properties: {
+                  query: {
+                    type: "string",
+                  },
+                  shown: {
+                    type: "integer",
+                  },
+                  total: {
+                    type: ["integer", "null"],
+                  },
+                  totalAtLeast: {
+                    type: "boolean",
+                  },
+                  lowRelevanceNotice: {
+                    type: ["string", "null"],
+                  },
+                  repeatedNotice: {
+                    type: ["string", "null"],
+                  },
+                  continueUrl: {
+                    type: ["string", "null"],
+                  },
+                  widening: {
+                    type: ["object", "null"],
+                    properties: {
+                      askedCount: {
+                        type: "integer",
+                      },
+                      steps: {
+                        type: "array",
+                        items: {
+                          type: "object",
+                          properties: {
+                            step: {
+                              type: "string",
+                              enum: ["window", "radius", "hybrid"],
+                            },
+                            from: {
+                              type: ["integer", "string", "null"],
+                            },
+                            to: {
+                              type: ["integer", "string", "null"],
+                            },
+                            added: {
+                              type: "integer",
+                            },
+                          },
+                        },
+                      },
+                      shown: {
+                        type: "integer",
+                      },
+                      hiddenCount: {
+                        type: "integer",
+                      },
+                      leftOut: {
+                        type: "integer",
+                      },
+                      reason: {
+                        type: "string",
+                        enum: ["empty", "short"],
+                      },
+                      conditions: {
+                        type: "array",
+                        items: {
+                          type: "object",
+                          properties: {
+                            condition: {
+                              type: "string",
+                              enum: [
+                                "posted_days_ago",
+                                "radius",
+                                "work_location_types",
+                              ],
+                            },
+                            asked: {
+                              type: ["string", "null"],
+                            },
+                            used: {
+                              type: ["string", "null"],
+                            },
+                            added: {
+                              type: "integer",
+                            },
+                            reason: {
+                              type: "string",
+                              enum: ["empty", "short"],
+                            },
+                          },
+                        },
+                      },
+                    },
+                  },
+                  jobSearchId: {
+                    type: ["string", "null"],
+                  },
+                  resultBatchId: {
+                    type: ["string", "null"],
+                  },
+                  newSince: {
+                    type: "string",
+                  },
+                },
+              },
+            },
+            searchedPlace: {
+              type: ["object", "null"],
+              properties: {
+                name: {
+                  type: "string",
+                },
+                source: {
+                  type: "string",
+                  enum: ["account", "current", "default"],
+                },
+              },
+            },
+            locationRecovery: {
+              type: "object",
+              required: ["reason", "requested", "options"],
+              properties: {
+                reason: {
+                  type: "string",
+                  enum: ["ambiguous", "unknown", "unsupported"],
+                },
+                requested: {
+                  type: "string",
+                },
+                options: {
+                  type: "array",
+                  items: {
+                    type: "object",
+                    required: ["label", "location"],
+                    properties: {
+                      label: {
+                        type: "string",
+                      },
+                      location: {
+                        type: "string",
+                      },
+                    },
+                  },
+                },
+              },
+            },
+            placeAlternative: {
+              type: "object",
+              required: ["label", "location"],
+              properties: {
+                label: {
+                  type: "string",
+                },
+                location: {
+                  type: "string",
+                },
+              },
+            },
+            widening: {
+              type: ["object", "null"],
+              properties: {
+                askedCount: {
+                  type: "integer",
+                },
+                steps: {
+                  type: "array",
+                  items: {
+                    type: "object",
+                    properties: {
+                      step: {
+                        type: "string",
+                        enum: ["window", "radius", "hybrid"],
+                      },
+                      from: {
+                        type: ["integer", "string", "null"],
+                      },
+                      to: {
+                        type: ["integer", "string", "null"],
+                      },
+                      added: {
+                        type: "integer",
+                      },
+                    },
+                  },
+                },
+                shown: {
+                  type: "integer",
+                },
+                hiddenCount: {
+                  type: "integer",
+                },
+                leftOut: {
+                  type: "integer",
+                },
+                reason: {
+                  type: "string",
+                  enum: ["empty", "short"],
+                },
+                conditions: {
+                  type: "array",
+                  items: {
+                    type: "object",
+                    properties: {
+                      condition: {
+                        type: "string",
+                        enum: [
+                          "posted_days_ago",
+                          "radius",
+                          "work_location_types",
+                        ],
+                      },
+                      asked: {
+                        type: ["string", "null"],
+                      },
+                      used: {
+                        type: ["string", "null"],
+                      },
+                      added: {
+                        type: "integer",
+                      },
+                      reason: {
+                        type: "string",
+                        enum: ["empty", "short"],
+                      },
+                    },
+                  },
+                },
+              },
+            },
+            appliedConditions: {
+              type: "array",
+              items: {
+                type: "object",
+                properties: {
+                  condition: {
+                    type: "string",
+                    enum: [
+                      "query",
+                      "location",
+                      "company",
+                      "career_area",
+                      "specialty",
+                      "radius",
+                      "sort",
+                      "posted_days_ago",
+                      "career_profile",
+                      "career_specialization",
+                      "min_match",
+                      "sponsors_only",
+                      "hide_ghost_risk",
+                      "salary_floor",
+                      "remote_only",
+                      "strict_remote_only",
+                      "confirmed_work_from_only",
+                      "hiring_brand",
+                      "facets",
+                      "employment_types",
+                      "work_location_types",
+                      "education_requirements",
+                      "experience_levels",
+                      "benefits",
+                      "bonuses_only",
+                      "companies",
+                      "exclude_companies",
+                    ],
+                  },
+                  value: {
+                    type: "string",
+                  },
+                },
+              },
+            },
+            guide: {
+              type: ["object", "null"],
+              properties: {
+                steps: {
+                  type: "array",
+                  items: {
+                    type: "object",
+                  },
+                },
+                otherLabel: {
+                  type: "string",
+                },
+                otherPrompt: {
+                  type: "string",
+                },
+              },
+            },
+            searchesWithNothingNew: {
+              type: "array",
+              items: {
+                type: "string",
+              },
+            },
+            searchesNotChecked: {
+              type: "integer",
+            },
+          },
+          $schema: "https://json-schema.org/draft/2020-12/schema",
+        },
+        annotations: {
+          readOnlyHint: false,
+          destructiveHint: false,
+          idempotentHint: false,
+          openWorldHint: false,
+        },
+        _meta: {
+          securitySchemes: [
+            {
+              type: "oauth2",
+              scopes: ["mcp:tools"],
+            },
+          ],
+        },
+      },
+      {
         name: "roles_lookup",
         title: "Look up roles",
         description:
@@ -3387,7 +4942,7 @@ export const SERVER_CATALOG: ServerCatalog = {
         name: "profile_role_set",
         title: "Save the role I am looking for",
         description:
-          "Saves the one role the user said they are looking for on an account that has no role yet, creating its\nprofile when it has none. Recommendations then show that role's newest jobs in the account's place, and\nlater searches with no title search exactly that role. The FoundRole search panel calls it when the user\npicks a role there. In chat, an explicit request to save a role, a choice from a save offer, or confirmation of the\nroleSaveOffer from a search response expresses the user's consent to save. A role named for a search is a search criterion.\nOn an account with another role, the response names the saved role. With replace_existing set,\nthe selected role replaces all earlier roles, including any role derived from the resume.\n",
+          "Saves the one role the user said they are looking for on an account that has no role yet, creating its\nprofile when it has none. Recommendations then show jobs of that role in the account's place, and\nlater searches without a query start from that role. The FoundRole search panel calls it when the user\npicks a role there. In chat, an explicit request to save a role, a choice from a save offer, or confirmation of the\nroleSaveOffer from a search response expresses the user's consent to save. A role named for a search is a search criterion.\nOn an account with another role, the response names the saved role. With replace_existing set,\nthe selected role replaces all earlier roles, including any role derived from the resume.\n",
         inputSchema: {
           type: "object",
           properties: {
@@ -3504,11 +5059,15 @@ export const SERVER_CATALOG: ServerCatalog = {
             kind: {
               type: "string",
               enum: ["career_profile", "career_specialization"],
+              description:
+                "Kind of the saved role, as profile_roles_list returns it",
             },
             id: {
               type: "string",
               minLength: 1,
               maxLength: 19,
+              description:
+                "ID of the saved role, as profile_roles_list returns it",
             },
           },
           required: ["kind", "id"],
@@ -3637,7 +5196,7 @@ export const SERVER_CATALOG: ServerCatalog = {
         name: "profile_get",
         title: "Read my saved career profile",
         description:
-          "Returns the authenticated account's saved career profile for a request to read or inspect it.\nIncludes the saved career history, summary, skills, education, projects, qualifications and role provenance.\nSaved resume documents are available separately through resume_get. This read requires permission from the current connection.\n",
+          "Returns the authenticated account's saved career profile for a request to read or inspect it.\nIncludes the saved career history, summary, skills, education, projects, qualifications, role provenance and the employers\nthe user does not want to see in searches.\nSaved resume documents are available separately through resume_get.\nThis tool reads the saved profile and resume after the user has allowed this app to do so. Without that permission the answer carries a link to a FoundRole page where the user allows it with one press; the app stays connected and needs no new sign-in.\n",
         inputSchema: {
           type: "object",
           $schema: "https://json-schema.org/draft/2020-12/schema",
@@ -3652,6 +5211,12 @@ export const SERVER_CATALOG: ServerCatalog = {
             },
             profile: {
               type: ["object", "null"],
+            },
+            excludedEmployers: {
+              type: "array",
+              items: {
+                type: "string",
+              },
             },
             contextUrl: {
               type: "string",
@@ -3671,22 +5236,28 @@ export const SERVER_CATALOG: ServerCatalog = {
         name: "resume_get",
         title: "Read my saved resume",
         description:
-          "Returns the actual text of the authenticated person's saved resume: the extracted text of an upload\nor the text of an existing saved version. Without an ID it reads the primary or only resume, or\nidentifies versions to choose from. A continued read uses the returned resume.id, revision, and nextOffset\nas resume_id, revision and offset. The read requires permission from the current connection.\nThis tool reads content; resume_check explains how hiring software parsed a resume.\n",
+          "Returns the actual text of the authenticated person's saved resume: the extracted text of an upload\nor the text of an existing saved version. Without an ID it reads the primary or only resume, or\nidentifies versions to choose from. A continued read uses the returned resume.id, revision, and nextOffset\nas resume_id, revision and offset.\nThis tool reads content; resume_check explains how hiring software parsed a resume.\nThis tool reads the saved profile and resume after the user has allowed this app to do so. Without that permission the answer carries a link to a FoundRole page where the user allows it with one press; the app stays connected and needs no new sign-in.\n",
         inputSchema: {
           type: "object",
           properties: {
             resume_id: {
               type: "string",
               format: "uuid",
+              description:
+                "FoundRole ID of one saved resume or resume version; the primary or only resume when omitted",
             },
             offset: {
               type: "integer",
               minimum: 0,
+              description:
+                "Where a continued read starts: nextOffset of the previous answer",
             },
             revision: {
               type: "string",
               minLength: 64,
               maxLength: 64,
+              description:
+                "revision of the previous answer, for a continued read of the same text",
             },
           },
           $schema: "https://json-schema.org/draft/2020-12/schema",
@@ -3751,7 +5322,7 @@ export const SERVER_CATALOG: ServerCatalog = {
         name: "jobs_details",
         title: "Get job details",
         description:
-          "Fetches full details for one job by the `id` returned from jobs_search — the deeper view behind a search result.\n\n**Input:**\n- `job_id`: The exact ID string from the `id` field of a `jobs_search` result.\n- `result_item_id`: The matching occurrence ID from that result's `resultItemId` field, when available.\n\n**Output:**\nComplete job details: description, skills, benefits, requirements, salary benchmark, resume match,\nH-1B and E-Verify signals, job-trust analysis, and application link. A posting that passed the\nfully-remote check carries `remoteCheck`: the posting lines that make the role remote and where\nthe employee may work from, or an unknown scope when the posting does not say. `repostHistory` appears\nonly when earlier copies of the posting closed one after another before this one opened: the date\nFoundRole first saw it, how many times it was reposted under a new link (0 when only the same link came\nback), and the same fact as one sentence. Its absence does not mean the posting is new. It is a fact\nabout the posting, not part of the job-trust grade. Personalized and extended insight fields follow the\nauthenticated user's current entitlements.\n\nThe pay estimate, the real-or-ghost grade, the remote check and the visa records are FoundRole's own\nfigures: each carries `source`, `basis` (what it is computed from) and `methodologyUrl`, the FoundRole\npage that explains how it is computed. knowledge_search returns the same explanation. A false\nh1bSponsor or eVerify means no record was found in those files, not that the employer does not sponsor;\na job whose employer FoundRole could not identify carries no visa fields.\n",
+          "Fetches full details for one job by the `id` returned from jobs_search — the deeper view behind a search result.\n\n**Input:**\n- `job_id`: The exact ID string from the `id` field of a `jobs_search` result.\n- `result_item_id`: The matching occurrence ID from that result's `resultItemId` field, when available.\n\n**Output:**\nComplete job details: description, skills, benefits, requirements, salary benchmark, resume match,\nH-1B and E-Verify signals, job-trust analysis, and application link. A posting that passed the\nfully-remote check carries `remoteCheck`: the posting lines that make the role remote and where\nthe employee may work from, or an unknown scope when the posting does not say. `repostHistory` appears\nonly when earlier copies of the posting closed one after another before this one opened: the date\nFoundRole first saw it, how many times it was reposted under a new link (0 when only the same link came\nback), and the same fact as one sentence. Its absence does not mean the posting is new. It is a fact\nabout the posting, not part of the job-trust grade. `experienceMonths` is the work experience the posting\nrequires. `preferredExperienceMonths` is the experience the posting only prefers: a plus, not a requirement.\nPersonalized and extended insight fields follow the authenticated user's current entitlements.\n\nThe pay estimate, the real-or-ghost grade, the remote check and the visa records are FoundRole's own\nfigures: each carries `source`, `basis` (what it is computed from) and `methodologyUrl`, the FoundRole\npage that explains how it is computed. knowledge_search returns the same explanation. A false\nh1bSponsor or eVerify means no record was found in those files, not that the employer does not sponsor;\na job whose employer FoundRole could not identify carries no visa fields.\n",
         inputSchema: {
           type: "object",
           properties: {
@@ -3935,11 +5506,18 @@ export const SERVER_CATALOG: ServerCatalog = {
                               params: {
                                 type: ["object", "null"],
                               },
+                              ceilingGrade: {
+                                type: ["string", "null"],
+                              },
                             },
                           },
                         },
                         insufficientData: {
                           type: "boolean",
+                        },
+                        unscoredReason: {
+                          type: ["string", "null"],
+                          enum: ["THIN_POSTING", "NOT_COMPARED", null],
                         },
                         matchedCount: {
                           type: "integer",
@@ -3977,9 +5555,6 @@ export const SERVER_CATALOG: ServerCatalog = {
                             skillScore: {
                               type: ["number", "null"],
                             },
-                            seniorityMultiplier: {
-                              type: ["number", "null"],
-                            },
                             userRank: {
                               type: ["integer", "null"],
                             },
@@ -3995,14 +5570,8 @@ export const SERVER_CATALOG: ServerCatalog = {
                             scoredSkillCount: {
                               type: ["integer", "null"],
                             },
-                            weightedDenominator: {
-                              type: ["number", "null"],
-                            },
                             alignmentKind: {
                               type: ["string", "null"],
-                            },
-                            alignmentMultiplier: {
-                              type: ["number", "null"],
                             },
                             jobCareerProfileId: {
                               type: ["integer", "null"],
@@ -4522,7 +6091,7 @@ export const SERVER_CATALOG: ServerCatalog = {
         name: "jobs_analyze_external",
         title: "Analyze a job from another site",
         description:
-          "Analyzes one job found outside FoundRole using the authenticated user's FoundRole profile and the same\nsignals used for FoundRole jobs: resume match, missing skills, H-1B sponsorship history, E-Verify,\nghost-job risk, posted compensation, and market salary estimates. tracker_add saves the posting when\nthe user asks to save without analysis.\n\nThe input represents the direct posting URL and all job content already available in the conversation.\nThe five text identity fields are required; every structured fact field is optional, with a fact the\nsource does not state simply omitted (or null). The optional `client_extraction` object carries\nevidence-backed skills, technology, benefits, bonuses, seniority, industry, management, clearance,\nvisa, and remote-scope labels when source excerpts for them exist. FoundRole validates the evidence,\nstores the client extraction separately, derives missing deterministic facts, and reports which\nvalues were provided, derived, accepted, rejected, or remain unknown.\n\nThe output includes `comparisonRef`; retain it exactly for a later jobs_compare call. The analysis is a\ndecision aid, not a guarantee about sponsorship, legitimacy, compensation, or hiring outcome.\n",
+          "Analyzes one job found outside FoundRole using the authenticated user's FoundRole profile and the same\nsignals used for FoundRole jobs: resume match, missing skills, H-1B sponsorship history, E-Verify,\nghost-job risk, posted compensation, and market salary estimates. tracker_add saves the posting when\nthe user asks to save without analysis.\n\nThe input represents the direct posting URL and all job content already available in the conversation.\nThe five text identity fields are required; every structured fact field is optional, with a fact the\nsource does not state simply omitted (or null). The optional `client_extraction` object carries\nevidence-backed skills, technology, benefits, bonuses, seniority, industry, management, clearance,\nvisa, and remote-scope labels when source excerpts for them exist. FoundRole validates the evidence,\nstores the client extraction separately, derives missing deterministic facts, and reports which\nvalues were provided, derived, accepted, rejected, or remain unknown.\n\nThe output includes `comparisonRef`, the exact value by which jobs_compare takes this job. The analysis is a\ndecision aid, not a guarantee about sponsorship, legitimacy, compensation, or hiring outcome.\n",
         inputSchema: {
           type: "object",
           properties: {
@@ -4618,7 +6187,13 @@ export const SERVER_CATALOG: ServerCatalog = {
             },
             experience_months: {
               type: ["integer", "null"],
-              description: "Minimum required experience in months, when stated",
+              description:
+                "Minimum required experience in months, when stated as a requirement",
+            },
+            preferred_experience_months: {
+              type: ["integer", "null"],
+              description:
+                "Preferred or nice-to-have experience in months, when the posting only prefers it",
             },
             client_extraction: {
               type: ["object", "null"],
@@ -4993,11 +6568,18 @@ export const SERVER_CATALOG: ServerCatalog = {
                                 params: {
                                   type: ["object", "null"],
                                 },
+                                ceilingGrade: {
+                                  type: ["string", "null"],
+                                },
                               },
                             },
                           },
                           insufficientData: {
                             type: "boolean",
+                          },
+                          unscoredReason: {
+                            type: ["string", "null"],
+                            enum: ["THIN_POSTING", "NOT_COMPARED", null],
                           },
                           matchedCount: {
                             type: "integer",
@@ -5035,9 +6617,6 @@ export const SERVER_CATALOG: ServerCatalog = {
                               skillScore: {
                                 type: ["number", "null"],
                               },
-                              seniorityMultiplier: {
-                                type: ["number", "null"],
-                              },
                               userRank: {
                                 type: ["integer", "null"],
                               },
@@ -5053,14 +6632,8 @@ export const SERVER_CATALOG: ServerCatalog = {
                               scoredSkillCount: {
                                 type: ["integer", "null"],
                               },
-                              weightedDenominator: {
-                                type: ["number", "null"],
-                              },
                               alignmentKind: {
                                 type: ["string", "null"],
-                              },
-                              alignmentMultiplier: {
-                                type: ["number", "null"],
                               },
                               jobCareerProfileId: {
                                 type: ["integer", "null"],
@@ -5506,6 +7079,9 @@ export const SERVER_CATALOG: ServerCatalog = {
                         },
                       },
                       experience_months: {
+                        type: ["integer", "null"],
+                      },
+                      preferred_experience_months: {
                         type: ["integer", "null"],
                       },
                       client_extraction: {
@@ -5792,7 +7368,7 @@ export const SERVER_CATALOG: ServerCatalog = {
         name: "jobs_compare",
         title: "Compare jobs",
         description:
-          "Compares 2 to 4 jobs side by side using the same FoundRole analysis fields: resume match, missing skills,\nH-1B and E-Verify signals, ghost-job risk, posted pay, and market salary estimates.\n\n`comparison_refs` accepts exact FoundRole job IDs returned by jobs_search and exact external\n`comparisonRef` URLs returned by jobs_analyze_external. Analyze each outside job first; a bare URL that\nhas not been analyzed cannot be compared because FoundRole does not have its posting facts. Preserve\nevery reference exactly, keep the user's requested order, and do not send duplicates.\n",
+          "Compares 2 to 4 jobs side by side using the same FoundRole analysis fields: resume match, missing skills,\nH-1B and E-Verify signals, ghost-job risk, posted pay, and market salary estimates.\n\n`comparison_refs` accepts exact FoundRole job IDs returned by jobs_search and exact external\n`comparisonRef` URLs returned by jobs_analyze_external. An outside URL that has not been through\njobs_analyze_external cannot be compared, because FoundRole does not have its posting facts. The jobs of the\nanswer stand in the order of the references, and a list that repeats a reference is refused. One posting found\nby two searches has two IDs, and passing both compares it with itself.\n",
         inputSchema: {
           type: "object",
           properties: {
@@ -5804,7 +7380,7 @@ export const SERVER_CATALOG: ServerCatalog = {
                 type: "string",
               },
               description:
-                "Two to four exact FoundRole job IDs or external comparisonRef URLs",
+                "2 to 4 exact FoundRole job IDs or external comparisonRef URLs",
             },
           },
           required: ["comparison_refs"],
@@ -5980,11 +7556,18 @@ export const SERVER_CATALOG: ServerCatalog = {
                                 params: {
                                   type: ["object", "null"],
                                 },
+                                ceilingGrade: {
+                                  type: ["string", "null"],
+                                },
                               },
                             },
                           },
                           insufficientData: {
                             type: "boolean",
+                          },
+                          unscoredReason: {
+                            type: ["string", "null"],
+                            enum: ["THIN_POSTING", "NOT_COMPARED", null],
                           },
                           matchedCount: {
                             type: "integer",
@@ -6022,9 +7605,6 @@ export const SERVER_CATALOG: ServerCatalog = {
                               skillScore: {
                                 type: ["number", "null"],
                               },
-                              seniorityMultiplier: {
-                                type: ["number", "null"],
-                              },
                               userRank: {
                                 type: ["integer", "null"],
                               },
@@ -6040,14 +7620,8 @@ export const SERVER_CATALOG: ServerCatalog = {
                               scoredSkillCount: {
                                 type: ["integer", "null"],
                               },
-                              weightedDenominator: {
-                                type: ["number", "null"],
-                              },
                               alignmentKind: {
                                 type: ["string", "null"],
-                              },
-                              alignmentMultiplier: {
-                                type: ["number", "null"],
                               },
                               jobCareerProfileId: {
                                 type: ["integer", "null"],
@@ -6495,6 +8069,9 @@ export const SERVER_CATALOG: ServerCatalog = {
                       experience_months: {
                         type: ["integer", "null"],
                       },
+                      preferred_experience_months: {
+                        type: ["integer", "null"],
+                      },
                       client_extraction: {
                         type: "object",
                         properties: {
@@ -6729,7 +8306,7 @@ export const SERVER_CATALOG: ServerCatalog = {
         name: "job_application_preview",
         title: "Preview help with a job application",
         description:
-          "Previews how a selected saved resume relates to a specific job. Tailoring identifies a requirement and\nsuggests how to make existing evidence clearer. Fit compares the person's available evidence with this vacancy.\nWith no saved resume, fit checks saved profile skills and can offer a way to add evidence.\nA profile skill is self-reported. An evidence gap means the saved material does not show that requirement.\nAfter the person adds evidence, a fit preview for the same jobId compares it with the original vacancy.\nCover letter offers a starting point grounded in an actual experience and the posting. The preview is read-only.\nresume_id selects an owned resume version. Without it the tool uses the primary or only resume, or returns choices.\nThe result can include an exact website continuation and whether opening it saves the job in the tracker.\nThis preview requires permission to share saved resume evidence. Resume parsing is a separate resume_check workflow.\n",
+          "Previews how a selected saved resume relates to a specific job. Tailoring identifies a requirement and\nsuggests how to make existing evidence clearer. Fit compares the person's available evidence with this vacancy.\nWith no saved resume, fit checks saved profile skills and can offer a way to add evidence.\nA profile skill is self-reported. An evidence gap means the saved material does not show that requirement.\nAfter the person adds evidence, a fit preview for the same jobId compares it with the original vacancy.\nCover letter offers a starting point grounded in an actual experience and the posting. The preview is read-only.\nresume_id selects an owned resume version. Without it the tool uses the primary or only resume, or returns choices.\nThe result can include an exact website continuation and whether opening it saves the job in the tracker.\nResume parsing is a separate resume_check workflow.\nThis tool reads the saved profile and resume after the user has allowed this app to do so. Without that permission the answer carries a link to a FoundRole page where the user allows it with one press; the app stays connected and needs no new sign-in.\n",
         inputSchema: {
           type: "object",
           properties: {
@@ -6741,10 +8318,14 @@ export const SERVER_CATALOG: ServerCatalog = {
             workflow: {
               type: "string",
               enum: ["tailoring", "fit", "cover_letter"],
+              description:
+                "What to preview: a tailoring change, the evidence of fit, or a cover letter starting point",
             },
             resume_id: {
               type: "string",
               format: "uuid",
+              description:
+                "FoundRole ID of one saved resume or resume version; the primary or only resume when omitted",
             },
           },
           required: ["job_id", "workflow"],
@@ -6842,7 +8423,7 @@ export const SERVER_CATALOG: ServerCatalog = {
             resume_text: {
               type: "string",
               description:
-                "Plain text of the resume to check, when it is available in the conversation. Omit to check the resume uploaded to the user's FoundRole account. Minimum 200 characters.",
+                "Plain text of the resume to check, when it is available in the conversation. Without it and without resume_id the primary resume of the FoundRole account is checked. Minimum 200 characters.",
             },
             resume_id: {
               type: "string",
@@ -6966,7 +8547,7 @@ export const SERVER_CATALOG: ServerCatalog = {
         name: "resumes_upload",
         title: "Upload a resume file",
         description:
-          "Saves a resume file from the conversation to the user's FoundRole account as an uploaded resume, the same as uploading\nit on the website. The file travels from the user's device to FoundRole directly; its bytes do not pass through the conversation.\n\nAccepts PDF, DOCX, plain text, JPEG and PNG files up to 10 MB. The type is detected from the file's bytes; legacy .doc and\nApple Pages files are not accepted. The website's daily limit on new uploaded resumes applies, and uploading the same file\nagain returns the resume already saved.\n\nReturns the resume ID, its reading status and a link to the resume in FoundRole Studio. FoundRole starts reading the resume's\nstructure after the upload. The tool does not check, tailor or send the resume to an employer.\n",
+          "Saves a resume file from the conversation to the user's FoundRole account as an uploaded resume, the same as uploading\nit on the website. The file travels from the user's device to FoundRole directly; its bytes do not pass through the conversation.\n\nAccepts PDF, DOCX, plain text, JPEG and PNG files up to 10 MB. The type is detected from the file's bytes; legacy .doc and\nApple Pages files are not accepted. The website's daily limit on new uploaded resumes applies, and uploading the same file\nagain returns the resume already saved.\n\nThe first uploaded resume on the account fills the profile's experience, education, skills and role, and replaces an\nimported LinkedIn profile. A later one is saved beside it and leaves the profile as it is; the user can use it for the\nprofile from its page in FoundRole Studio.\n\nReturns the resume ID, its reading status and a link to the resume in FoundRole Studio. FoundRole starts reading the resume's\nstructure after the upload. The tool does not check, tailor or send the resume to an employer.\n",
         inputSchema: {
           type: "object",
           properties: {
@@ -7019,6 +8600,371 @@ export const SERVER_CATALOG: ServerCatalog = {
           required: ["file"],
           $schema: "https://json-schema.org/draft/2020-12/schema",
           additionalProperties: false,
+        },
+        annotations: {
+          readOnlyHint: false,
+          destructiveHint: true,
+          idempotentHint: true,
+          openWorldHint: false,
+        },
+      },
+      {
+        name: "resume_text_save",
+        title: "Save resume text to my account",
+        description:
+          "Saves resume text from the conversation to the user's FoundRole account as an uploaded resume, for a user who asks to save\ntheir resume or to fill their FoundRole profile from it. It is the text counterpart of resumes_upload, which\nsaves an attached file.\n\nFoundRole reads the text the same way as an uploaded file. The website's daily limit on new uploaded resumes applies, and\nsaving the same text again returns the resume already saved.\n\nThe first uploaded resume on the account fills the profile's experience, education, skills and role, and replaces an\nimported LinkedIn profile. A later one is saved beside it and leaves the profile as it is; the user can use it for the\nprofile from its page in FoundRole Studio.\n\nReturns the resume ID, its reading status and a link to the resume in FoundRole Studio. The tool does not check, tailor\nor send the resume to an employer.\n",
+        inputSchema: {
+          type: "object",
+          properties: {
+            resume_text: {
+              type: "string",
+              minLength: 200,
+              maxLength: 50000,
+              description:
+                "The full plain text of the resume in the person's own words, with its headings, employers, dates and skills.",
+            },
+          },
+          required: ["resume_text"],
+          $schema: "https://json-schema.org/draft/2020-12/schema",
+          additionalProperties: false,
+        },
+        annotations: {
+          readOnlyHint: false,
+          destructiveHint: true,
+          idempotentHint: true,
+          openWorldHint: false,
+        },
+      },
+      {
+        name: "profile_background_save",
+        title: "Save my work background to my profile",
+        description:
+          "Saves what the user told about their work to their FoundRole profile: skills, jobs, education, certificates and licences,\ntotal years of experience and level. It serves a user without a resume at hand, who describes their work in the conversation\nand confirms the list of facts taken from it. One call carries the whole list. A resume saved with\nresumes_upload or resume_text_save fills the same parts from its own text.\n\nEach value is something the user said or confirmed. A skill taken from a job posting, a search query or a job title, without the\nuser saying they have it, is not the user's skill, and an employer, date or degree the user did not name is left out.\n\nA job, school or certificate already on the profile is updated with the newly named details, and years and level replace the\nearlier values. Everything else on the profile stays.\n\nsavedSkills are the skills FoundRole recognizes and compares with jobs. ownSkills are saved in the user's words and are not\ncompared with jobs. A profile is ready for comparing jobs with 5 recognized skills and a target role:\nskillsNeeded is how many are still missing, and roleNeeded says whether the role is, which profile_role_set saves.\nyearsNeeded says that the profile has no years of experience yet.\n",
+        inputSchema: {
+          type: "object",
+          properties: {
+            skills: {
+              type: "array",
+              maxItems: 30,
+              items: {
+                type: "string",
+                minLength: 1,
+                maxLength: 80,
+              },
+              description:
+                "Skills the user named or confirmed as their own, one name per item, such as Python or Payroll. A product is recognized by its full name: Microsoft Excel, React.js or Epic EHR, not Excel, React or Epic. Spoken languages belong here too, by name alone, such as Spanish. Up to 30 in one call.",
+            },
+            jobs: {
+              type: "array",
+              maxItems: 15,
+              items: {
+                type: "object",
+                additionalProperties: false,
+                required: ["title", "employer"],
+                properties: {
+                  title: {
+                    type: "string",
+                    minLength: 1,
+                    maxLength: 200,
+                    description: "The job title the user held",
+                  },
+                  employer: {
+                    type: "string",
+                    minLength: 1,
+                    maxLength: 200,
+                    description:
+                      "The employer the user named, or Self-employed for their own business",
+                  },
+                  started: {
+                    type: "string",
+                    pattern: "^(19|20)[0-9]{2}(-(0[1-9]|1[0-2]))?$",
+                    description:
+                      "When the job started, as YYYY or YYYY-MM, exactly as precise as the user said",
+                  },
+                  ended: {
+                    type: "string",
+                    pattern: "^(19|20)[0-9]{2}(-(0[1-9]|1[0-2]))?$",
+                    description:
+                      "When the job ended, as YYYY or YYYY-MM, exactly as precise as the user said",
+                  },
+                  current: {
+                    type: "boolean",
+                    description: "Whether the user still works there",
+                  },
+                },
+              },
+              description:
+                "Up to 15 jobs the user held, the most recent first. A job without a named employer is not saved as a job; its skills and years still can be.",
+            },
+            education: {
+              type: "array",
+              maxItems: 5,
+              items: {
+                type: "object",
+                additionalProperties: false,
+                required: ["school"],
+                properties: {
+                  school: {
+                    type: "string",
+                    minLength: 1,
+                    maxLength: 200,
+                    description:
+                      "The school, college or university the user named",
+                  },
+                  degree: {
+                    type: "string",
+                    minLength: 1,
+                    maxLength: 200,
+                    description:
+                      "The degree or diploma the user named, such as Bachelor of Science. Left out when they named only the school",
+                  },
+                  field: {
+                    type: "string",
+                    minLength: 1,
+                    maxLength: 200,
+                    description: "The field of study",
+                  },
+                  graduation_year: {
+                    type: "integer",
+                    minimum: 1950,
+                    description: "The year of graduation, past or expected",
+                  },
+                },
+              },
+              description: "Where the user studied, up to 5 places",
+            },
+            certifications: {
+              type: "array",
+              maxItems: 15,
+              items: {
+                type: "object",
+                additionalProperties: false,
+                required: ["name"],
+                properties: {
+                  name: {
+                    type: "string",
+                    minLength: 1,
+                    maxLength: 200,
+                    description:
+                      "The certificate or licence, such as Registered Nurse licence or CDL Class A",
+                  },
+                  issuer: {
+                    type: "string",
+                    minLength: 1,
+                    maxLength: 200,
+                    description: "Who issued it",
+                  },
+                  year: {
+                    type: "integer",
+                    minimum: 1950,
+                    description: "The year it was issued",
+                  },
+                },
+              },
+              description:
+                "Up to 15 certificates and professional licences the user holds",
+            },
+            total_years_experience: {
+              type: "integer",
+              minimum: 0,
+              maximum: 60,
+              description:
+                "Whole years of paid work in total, as the user said or confirmed",
+            },
+            level: {
+              type: "string",
+              enum: [
+                "intern",
+                "junior",
+                "mid",
+                "senior",
+                "staff",
+                "principal",
+                "team_lead",
+                "manager",
+                "senior_manager",
+                "director",
+                "vp",
+                "c_level",
+              ],
+              description:
+                "The level of the user's current or last job, as the user said or confirmed",
+            },
+          },
+          $schema: "https://json-schema.org/draft/2020-12/schema",
+          additionalProperties: false,
+          minProperties: 1,
+        },
+        outputSchema: {
+          type: "object",
+          properties: {
+            savedSkills: {
+              type: "array",
+              items: {
+                type: "string",
+              },
+            },
+            ownSkills: {
+              type: "array",
+              items: {
+                type: "string",
+              },
+            },
+            savedJobs: {
+              type: "array",
+              items: {
+                type: "string",
+              },
+            },
+            savedEducation: {
+              type: "array",
+              items: {
+                type: "string",
+              },
+            },
+            savedCertifications: {
+              type: "array",
+              items: {
+                type: "string",
+              },
+            },
+            savedYears: {
+              type: ["integer", "null"],
+            },
+            savedLevel: {
+              type: ["string", "null"],
+            },
+            notSaved: {
+              type: "array",
+              items: {
+                type: "string",
+              },
+            },
+            profileReady: {
+              type: "boolean",
+            },
+            skillsNeeded: {
+              type: "integer",
+              minimum: 0,
+            },
+            roleNeeded: {
+              type: "boolean",
+            },
+            yearsNeeded: {
+              type: "boolean",
+            },
+          },
+          required: [
+            "savedSkills",
+            "ownSkills",
+            "savedJobs",
+            "savedEducation",
+            "savedCertifications",
+            "savedYears",
+            "savedLevel",
+            "notSaved",
+            "profileReady",
+            "skillsNeeded",
+            "roleNeeded",
+            "yearsNeeded",
+          ],
+          $schema: "https://json-schema.org/draft/2020-12/schema",
+        },
+        annotations: {
+          readOnlyHint: false,
+          destructiveHint: true,
+          idempotentHint: true,
+          openWorldHint: false,
+        },
+      },
+      {
+        name: "profile_conditions_save",
+        title: "Save my work conditions to my profile",
+        description:
+          "Saves the conditions the user named for their next job to their FoundRole profile: the work arrangement, the right to work in\nthe US or the UK, whether they need an employer's sponsorship, and the employers they do not want to see. A new answer\nreplaces the earlier one, and conditions that are not passed stay as they are.\n\nJob matches take the saved conditions into account. A filter named for one search is a search criterion and is saved only\nwhen the user confirms it for their profile. A nationality or a place of residence alone does not state the right to work.\n\njobs_search leaves out the jobs of the employers on the list in every search that names no employer. The list does\nnot apply to searches typed on the FoundRole website or to emails with recommended jobs.\n",
+        inputSchema: {
+          type: "object",
+          properties: {
+            work_arrangement: {
+              type: "string",
+              enum: ["remote", "hybrid", "onsite", "flexible"],
+              description:
+                "Where the user wants to work. remote means only remote jobs suit them, and flexible means any arrangement does.",
+            },
+            work_authorized_us: {
+              type: "boolean",
+              description:
+                "Whether the user has the right to work in the United States",
+            },
+            work_authorized_uk: {
+              type: "boolean",
+              description:
+                "Whether the user has the right to work in the United Kingdom",
+            },
+            sponsorship_required: {
+              type: "boolean",
+              description:
+                "Whether the user needs an employer to sponsor a work permit, now or later. The right to work today does not answer it.",
+            },
+            exclude_employers: {
+              type: "array",
+              minItems: 1,
+              maxItems: 20,
+              items: {
+                type: "string",
+                minLength: 1,
+                maxLength: 200,
+              },
+              description:
+                "Employers whose jobs the user does not want to see in any search: official names, website domains or exact lookupValues from company_lookup. They join the list kept on the account, which holds up to 20 employers.",
+            },
+            stop_excluding_employers: {
+              type: "array",
+              minItems: 1,
+              maxItems: 20,
+              items: {
+                type: "string",
+                minLength: 1,
+                maxLength: 200,
+              },
+              description:
+                "Up to 20 employers to take off that list, by the name or value they were saved with",
+            },
+          },
+          $schema: "https://json-schema.org/draft/2020-12/schema",
+          additionalProperties: false,
+          minProperties: 1,
+        },
+        outputSchema: {
+          type: "object",
+          properties: {
+            saved: {
+              type: "object",
+            },
+            excludedEmployers: {
+              type: "array",
+              items: {
+                type: "string",
+              },
+            },
+            unknownEmployers: {
+              type: "array",
+              items: {
+                type: "string",
+              },
+              description:
+                "Names no FoundRole employer matched; a search may still show their jobs",
+            },
+            notAddedEmployers: {
+              type: "array",
+              items: {
+                type: "string",
+              },
+              description: "Employers that did not fit in the list",
+            },
+          },
+          required: ["saved"],
+          $schema: "https://json-schema.org/draft/2020-12/schema",
         },
         annotations: {
           readOnlyHint: false,
@@ -7213,6 +9159,43 @@ export const SERVER_CATALOG: ServerCatalog = {
               scopes: ["mcp:tools"],
             },
           ],
+        },
+      },
+      {
+        name: "feedback_send",
+        title: "Send feedback to FoundRole",
+        description:
+          "Sends the FoundRole team a message the user asked to send: what they are missing, what does not work, or what they like.\nThe team sees the message with the name, email and activity of the user's FoundRole account. A remark made in passing is\nnot a request to send it. An answer to the message does not come to this conversation.\n",
+        inputSchema: {
+          type: "object",
+          properties: {
+            message: {
+              type: "string",
+              minLength: 1,
+              maxLength: 2000,
+              description:
+                "What the user wants to tell FoundRole, in the user's own words and language",
+            },
+          },
+          required: ["message"],
+          $schema: "https://json-schema.org/draft/2020-12/schema",
+          additionalProperties: false,
+        },
+        outputSchema: {
+          type: "object",
+          properties: {
+            sent: {
+              type: "boolean",
+            },
+          },
+          required: ["sent"],
+          $schema: "https://json-schema.org/draft/2020-12/schema",
+        },
+        annotations: {
+          readOnlyHint: false,
+          destructiveHint: false,
+          idempotentHint: false,
+          openWorldHint: false,
         },
       },
     ],

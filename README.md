@@ -2,7 +2,9 @@
 
 **Remote jobs & resume tailoring**
 
-FoundRole is a job search MCP server for Claude, ChatGPT, Cursor and any other MCP client. Tell your assistant what kind of work you want and where you can work. Find jobs near you or remote jobs open to people in your country, straight from company career pages. Save the ones you like, or use your profile to get recommendations.
+FoundRole is a job search MCP server for Claude, ChatGPT, Cursor and any other MCP client. Tell your assistant what kind of work you want and where you can work. Find jobs near you or remote jobs open to people in your country, straight from company career pages. Name up to four roles in one request, ask what is new since your last check, and leave out employers you never want to see. Save the ones you like, or use your profile to get recommendations.
+
+Fill your FoundRole profile in the chat: attach your resume, paste its text, or describe your work in your own words. FoundRole then compares jobs with your skills and shows the match.
 
 Found a job on LinkedIn or another site? Share the link and posting details in chat to compare available pay with similar roles. For jobs FoundRole tracks, you can also see when the posting was last seen live. Compare up to four jobs side by side. For US jobs, you can also check the employer’s H-1B sponsorship history and E-Verify status.
 
@@ -21,10 +23,14 @@ Keep track of where you applied, save interview notes and set a reminder to foll
 
 - **Search live jobs by asking.** Openings straight from employers' own career pages and hiring systems across 40+ industries, most of them re-checked every hour — jobs near you within the distance you set, remote and work-from-home jobs open to your country, full-time or part-time. Natural language maps onto real filters — job title, location, company, salary range, posting date: _"remote React jobs in NYC paying over $130k posted this week."_
 - **Not sure which title to search?** Describe the work in your own words and FoundRole shows the roles that match, with how many open jobs each has where you're looking. Pick one for this search, or ask FoundRole to save it for future recommendations. FoundRole can also clarify which employer or place you mean.
+- **Search for several roles at once.** _"Nurse or medical assistant jobs in Texas"_ is one request. Name up to four roles, and the answer groups the jobs by role and lists each job once.
+- **Ask what is new.** _"Anything new for me today?"_ checks the searches you ran in the chat over the last 30 days and shows only the jobs that arrived after your last check.
+- **Leave out employers you don't want.** Name them once, and your later searches in the chat skip them until you change your mind.
 - **Get every posting fact-checked — free.** Before you spend an evening on an application, three questions get answered with the evidence behind each call:
   - **Is anyone actually hiring?** Ghost-posting risk — whether the posting has sat open for months, comes through a staffing agency, or reads like it's fishing for resumes.
   - **Am I being underpaid?** The posted pay against pay advertised over the last 12 months on the closest match with enough postings that state pay — the same role in the same area when there are enough, otherwise the same role statewide or nationwide, or the wider occupation — and, when a posting hides its range, an estimate from those postings that names the match it used.
   - **Would they sponsor me?** Whether the company has sponsored visas before, from the visa filings employers make with the U.S. Department of Labor, with the wages they filed.
+- **Fill your profile in the chat.** Attach a resume, paste its text, or describe your work in your own words. You see the list of skills, jobs, education and certificates before it is saved. No form on the website.
 - **See how well you fit.** Match scoring against your resume and profile, plus personalized job recommendations ranked by fit.
 - **See what hiring software reads off your resume — free.** Ask, and you get back the version of you a parser extracts: job title, years, recognized skills, sections, contact details — plus what it loses on the way. It's the mechanical read, deterministic and repeatable, so the answer doesn't drift between asks. Paste the text into the chat, or check a saved upload or version.
 - **Get ready to apply.** For a specific FoundRole posting, preview a tailoring change, see how your saved experience supports fit, or get a cover-letter starting point. The preview leaves your resume unchanged. Follow the returned link when you want to continue on FoundRole.
@@ -35,6 +41,7 @@ Keep track of where you applied, save interview notes and set a reminder to foll
 - **Never miss a follow-up.** Set a reminder on any tracked job and get an email with a calendar (`.ics`) invite for Google Calendar, Outlook, or Apple Calendar.
 - **Let the search come to you.** Subscribe a search to recurring email alerts — daily, weekly, or monthly — so new matches land in your inbox. Ask to list, change, or cancel them the same way.
 - **Ask the awkward questions too.** Interview prep, salary negotiation, resume tactics, company research — answers grounded in FoundRole's knowledge base, with the sources linked.
+- **Tell us what is missing.** Ask your assistant to send FoundRole a message, and it reaches our team.
 - **See results as real panels, not text walls.** In clients that support MCP Apps (ChatGPT among them), search results, job details, and your tracker render as interactive panels right in the chat.
 
 It's the same account and data as [FoundRole.com](https://www.foundrole.com) — the MCP server just lets your AI drive it.
@@ -170,6 +177,10 @@ The same address works everywhere: add `https://www.foundrole.com/mcp` as a remo
 
 - _"Show me jobs near me."_
 - _"Find senior backend engineer roles in San Francisco posted this week."_
+- _"Nurse or medical assistant jobs in Texas."_
+- _"Anything new for me today?"_
+- _"Here's my resume. Fill in my FoundRole profile."_
+- _"Don't show me jobs from this employer again."_
 - _"Which of these is least likely to be a ghost posting?"_
 - _"Does Stripe sponsor visas? What does this role really pay?"_
 - _"Compare the Stripe and Vercel roles on fit, pay, and sponsorship."_
@@ -194,6 +205,10 @@ The same address works everywhere: add `https://www.foundrole.com/mcp` as a remo
 
 - Expected on first connect — the server authenticates every session. Complete the FoundRole sign-in in the browser window your client opens.
 - If tools still don't appear afterward, restart the client or reconnect the connector so the authorization is re-sent.
+
+**"No permission to read your profile and resume":**
+
+- Open the link from the answer and press **Allow** on the FoundRole page, then ask again. The app stays connected, and you don't sign in a second time.
 
 **"Connection failed":**
 

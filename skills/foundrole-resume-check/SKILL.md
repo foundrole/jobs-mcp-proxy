@@ -37,9 +37,9 @@ The response carries `mode`, `band`, `findings`, nullable `parsedAs`, and option
 
 ## Handle each mode
 
-- `no_resume`: the account has no uploaded resume and nothing was pasted. Ask the user to paste their resume text. When a profile-setup action is returned, also offer to finish their profile for personalized job matches.
+- `no_resume`: the account has no uploaded resume and nothing was pasted. Ask the user to paste their resume text or attach the file. When a profile-setup action is returned, also offer to finish their profile for personalized job matches.
 - `processing`: the upload is still being read. Offer to retry shortly, or to check pasted text right away.
-- `text`: The check does not create a saved Resume Studio report or add a resume to the account. Report the returned findings and fixes directly in the conversation. Do not claim that the input is never stored: operational request records and diagnostics may retain it.
+- `text`: The check does not create a saved Resume Studio report or add a resume to the account. Report the returned findings and fixes directly in the conversation. When the response says the account has no resume and `resume_text_save` is exposed in the session, offer once to save the checked text to the account, and save it only after the user agrees. Do not claim that the input is never stored: operational request records and diagnostics may retain it.
 - `uploaded` or `version`: report the returned findings and fixes. A returned parser report opens the checked upload in Studio. A Studio report may also be returned.
 
 ## Point to the next step
