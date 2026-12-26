@@ -1,16 +1,17 @@
+import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 
 import { describe, expect, test } from "bun:test";
 
-const manifests = [
-  ...new Bun.Glob("**/*.json").scanSync({ cwd: process.cwd(), dot: true }),
-].filter(
-  (file) =>
-    file !== "package.json" &&
-    !/(^|\/)(node_modules|dist|coverage|\.worktrees)\//.test(file) &&
-    !file.startsWith("microsoft-certification/") &&
-    file !== ".claude/settings.local.json"
-);
+const manifests = execFileSync("git", ["ls-files", "*.json"], {
+  encoding: "utf8",
+})
+  .trim()
+  .split("\n")
+  .filter(
+    (file) =>
+      file !== "package.json" && !file.startsWith("microsoft-certification/")
+  );
 
 const objectsIn = (value: unknown): object[] => {
   if (typeof value !== "object" || value === null) {
