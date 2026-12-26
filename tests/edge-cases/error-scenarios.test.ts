@@ -12,13 +12,14 @@ import {
   expect,
   jest,
   test,
-} from "@jest/globals";
+  vi,
+} from "bun:test";
 
 // Mock all dependencies
-const mockGetProxyConfig = jest.fn();
-const mockStartStdioServer = jest.fn();
-const mockCreateMcpProxyServer = jest.fn();
-const mockExtractClientInfoFromParent = jest.fn();
+const mockGetProxyConfig = vi.hoisted(() => jest.fn());
+const mockStartStdioServer = vi.hoisted(() => jest.fn());
+const mockCreateMcpProxyServer = vi.hoisted(() => jest.fn());
+const mockExtractClientInfoFromParent = vi.hoisted(() => jest.fn());
 
 jest.mock("../../src/config.js", () => ({
   getProxyConfig: mockGetProxyConfig,

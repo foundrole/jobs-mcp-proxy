@@ -30,69 +30,62 @@ The jobs-mcp-proxy project is a **stdio → Streamable HTTP bridge** for the Fou
 
 ## Package Manager
 
-**ALWAYS use Yarn instead of npm or node directly for all package management operations.**
+**Development runs on Bun 1.5 (`packageManager` in `package.json`): packages, tests, linter, formatter, type check and build.** The published package runs on Node.js, so `bun run start` and the release commands use Node and npm.
 
 ```bash
 # ✅ Correct
-yarn install
-yarn add package-name
-yarn remove package-name
-yarn dev
-yarn build
+bun install
+bun add package-name
+bun remove package-name
+bun run dev
+bun run build
 
 # ❌ Incorrect
 npm install
-npm run dev
+yarn dev
 node src/index.ts
 ```
 
 ## Available Scripts
 
-The project provides several yarn scripts defined in `package.json`. Always use these scripts instead of running commands directly.
+The project provides several scripts defined in `package.json`. Always use these scripts instead of running commands directly.
 
 ### Development Commands
 
 ```bash
 # Start development server with hot reload
-yarn dev
+bun run dev
 
 # Start development with debugging
-yarn dev:debug
+bun run dev:debug
 
 # Build the project for production
-yarn build
+bun run build
 
 # Start the production server
-yarn start
+bun run start
 ```
 
 ### Code Quality Commands
 
 ```bash
 # Check for linting errors
-yarn lint
+bun run lint
 
 # Fix auto-fixable linting errors
-yarn lint:fix
+bun run lint:fix
 
 # Check if files are properly formatted
-yarn prettier:check
+bun run fmt:check
 
 # Format all files automatically
-yarn prettier:write
+bun run fmt
 
-# Run TypeScript type checking
-yarn type-check
-```
+# Run TypeScript type checking of src and tests
+bun run type-check
 
-### Pull Request Commands
-
-```bash
-# Create a pull request with auto-generated title and body from last commit
-yarn pr:create
-
-# Open the current branch's pull request in browser
-yarn pr:open
+# Types, lint, formatting and tests together
+bun run check
 ```
 
 ## Development Workflow
@@ -102,7 +95,7 @@ yarn pr:open
 1. Install dependencies:
 
    ```bash
-   yarn install
+   bun install
    ```
 
 2. Set up environment variables (if needed):
@@ -115,7 +108,7 @@ yarn pr:open
 3. Start development server:
 
    ```bash
-   yarn dev
+   bun run dev
    ```
 
 ### Before Committing Code
@@ -124,34 +117,32 @@ Always run these commands before committing:
 
 ```bash
 # Fix linting issues
-yarn lint:fix
+bun run lint:fix
 
 # Format code
-yarn prettier:write
+bun run fmt
 
-# Check types
-yarn type-check
+# Types, lint, formatting and tests
+bun run check
 
 # Build to verify compilation
-yarn build
+bun run build
 ```
 
 ### Adding New Features
 
 1. Create new files following the project structure
-2. Follow TypeScript and ESLint rules
+2. Follow TypeScript and lint rules
 3. Add proper types and interfaces
 4. Test your changes
 5. Run linting and formatting
 6. Commit with descriptive messages
-7. Create pull request: `yarn pr:create`
-8. Open pull request in browser: `yarn pr:open`
 
 ## Code Quality Standards
 
-### ESLint Rules
+### Lint Rules
 
-This project uses strict TypeScript ESLint rules. Always follow these rules:
+The rules live in `bunfig.toml` and run with `bun lint --type-aware`. Always follow these rules:
 
 #### Import/Export Standards
 
@@ -212,9 +203,9 @@ const result = data.map((item) => item.name).filter((name) => name.length > 0);
 - Always use curly braces for control structures
 - Template expressions are restricted but numbers are allowed
 
-### Prettier Formatting
+### Formatting
 
-Follow the configuration from `.prettierrc`:
+`bun fmt` follows the `[fmt]` section of `bunfig.toml`:
 
 #### Core Settings
 
@@ -255,8 +246,7 @@ function startProxy() {
 ### Configuration Files
 
 - **`tsconfig.json`** - TypeScript configuration
-- **`eslint.config.js`** - ESLint configuration
-- **`.prettierrc`** - Prettier configuration
+- **`bunfig.toml`** - Bun configuration: install, tests, linter, formatter
 - **`package.json`** - Project dependencies and scripts
 - **`.nvmrc`** - Node.js version specification
 - **`.husky/pre-commit`** - Pre-commit hook script
@@ -271,8 +261,7 @@ function startProxy() {
 
 #### Configuration Files
 
-- Use standard configuration file names: `tsconfig.json`, `eslint.config.js`
-- Use dot-prefixed files for tool configurations: `.prettierrc`, `.gitignore`
+- Use standard configuration file names: `tsconfig.json`, `bunfig.toml`
 
 ## TypeScript Configuration
 
@@ -312,7 +301,7 @@ Always provide explicit types and handle null/undefined cases properly.
 
 ### Import Order
 
-Follow the strict import order defined in the ESLint configuration:
+Follow the strict import order defined in `bunfig.toml`:
 
 1. Side-effect imports
 2. Built-in modules
@@ -357,7 +346,7 @@ Interface properties must be sorted in this order:
 
 ## JSON Formatting Rules
 
-This project enforces strict JSON formatting rules using `eslint-plugin-jsonc`:
+This project enforces strict JSON formatting rules in `tests/manifests.test.ts`:
 
 ### Key Rules
 
@@ -489,16 +478,16 @@ server.setRequestHandler(ListResourcesRequestSchema, async () => {
 
 ```bash
 # Start development server
-yarn dev
+bun run dev
 
 # Start with debugging
-yarn dev:debug
+bun run dev:debug
 
 # Build for production
-yarn build
+bun run build
 
 # Start production server
-yarn start
+bun run start
 ```
 
 ### Testing the Server
@@ -507,7 +496,7 @@ Test your MCP server with MCP clients:
 
 ```bash
 # Start the server
-yarn dev
+bun run dev
 
 # Connect MCP client to the server stdio interface
 # The server will accept MCP protocol messages via stdin/stdout
@@ -537,7 +526,7 @@ Monitor server status:
 
 ```bash
 # Verify server startup
-yarn dev
+bun run dev
 
 # Check server process
 ps aux | grep node
@@ -551,8 +540,8 @@ ps aux | grep node
 
 ### Package Manager
 
-- Use Yarn as the package manager
-- Lock file: `yarn.lock`
+- Use Bun as the package manager
+- Lock file: `bun.lock`
 
 ### Environment Variables
 
@@ -564,7 +553,7 @@ ps aux | grep node
 
 ### Build Process
 
-1. Run `yarn build` to compile TypeScript
+1. Run `bun run build` to bundle `src` for Node.js and write the type declarations
 2. Output goes to `dist/` directory
 3. Generated files are excluded from linting
 
@@ -572,10 +561,10 @@ ps aux | grep node
 
 ```bash
 # Build for production
-yarn build
+bun run build
 
 # Start production server
-yarn start
+bun run start
 ```
 
 ### Docker Support (if needed)
@@ -628,7 +617,7 @@ happen for this repo.
 #    any sign-in. The script signs in through the browser once, lists all four
 #    from the MCP server at the given URL (one running the code that is
 #    deployed) and rewrites the file. Commit the result with the version bump.
-npm run snapshot:catalog -- <mcp-server-url>
+bun run snapshot:catalog <mcp-server-url>
 
 # 1. Publish the npm package FIRST. The registry validates that the npm package
 #    already exists at the release version, and reads two fields from the
@@ -676,7 +665,7 @@ same version to the registry twice.
 
 - `server.json` — registry manifest (schema `2025-12-11`). Hybrid: `remotes`
   (streamable-http → `https://www.foundrole.com/mcp`) + `packages` (npm, stdio).
-  Keys are kept alphabetical (eslint `jsonc/sort-keys`).
+  Keys are kept alphabetical (`tests/manifests.test.ts`).
 - `package.json` — `mcpName` field (registry ownership), `version` lifecycle hook.
 - `scripts/sync-server-json.js` — copies the npm version into `server.json`.
 - `scripts/release.mjs` — bot-only tag push + GitHub Release (`npm run release`).
@@ -709,7 +698,7 @@ same version to the registry twice.
 
 - Husky is configured for pre-commit hooks
 - Ensures code quality before commits
-- Runs: type-check, prettier:check, lint, build
+- Runs: `bun run check` (types, lint, formatting, tests) and `bun run build`
 
 ### Ignored Files
 
@@ -725,16 +714,15 @@ same version to the registry twice.
 
 ### Common Issues
 
-1. **Type errors**: Run `yarn type-check` and fix type issues
-2. **Linting errors**: Run `yarn lint:fix` to auto-fix issues
-3. **Formatting issues**: Run `yarn prettier:write` to format code
+1. **Type errors**: Run `bun run type-check` and fix type issues
+2. **Linting errors**: Run `bun run lint:fix` to auto-fix issues
+3. **Formatting issues**: Run `bun run fmt` to format code
 4. **Build failures**: Check TypeScript compilation errors
 5. **Proxy connection issues**: Verify target URL and network connectivity
 
 ### Development Tips
 
-- Use VS Code with TypeScript and ESLint extensions
-- Enable format on save for Prettier
+- Use an editor with TypeScript support
 - Use the integrated terminal for running commands
 - Check the `README.md` for additional project information
 - Monitor logs for proxy connection status
@@ -754,18 +742,10 @@ same version to the registry twice.
 
 ### Development Dependencies
 
-- **typescript@^5.8.3** - TypeScript compiler
-- **eslint@^10.14.0** - Linting with TypeScript support
-- **@typescript-eslint/eslint-plugin@^8.36.0** - TypeScript ESLint plugin
-- **@typescript-eslint/parser@^8.36.0** - TypeScript ESLint parser
-- **prettier@^3.6.1** - Code formatting
-- **eslint-config-prettier@^10.1.5** - Prettier ESLint config
-- **eslint-plugin-perfectionist@^5.13.0** - Import sorting
-- **eslint-plugin-jsonc@^3.4.2** - JSON linting
-- **husky@^9.1.7** - Git hooks
-- **nodemon@^3.1.10** - Development server
-- **tsx@^4.19.2** - TypeScript execution
-- **tsc-alias@1.9.10** - TypeScript path mapping
+- **bun** - Package manager, tests, linter, formatter, type check and build (version in `packageManager`)
+- **eslint-plugin-perfectionist** - Sorting rules, loaded by `bun lint`
+- **husky** - Git hooks
+- **@types/bun**, **@types/node**, **@types/plist**, **@types/win-version-info** - Type declarations
 
 ## Important Reminders
 
@@ -773,7 +753,7 @@ same version to the registry twice.
 
 ### Development Standards
 
-1. **Always use Yarn** - Never use npm or node directly for package management
+1. **Always use Bun** - Never use Yarn or npm for package management
 2. **Run comprehensive quality checks** - Always run linting, formatting, and type checking before committing
 3. **Follow TypeScript strict mode** - Provide explicit types and handle null/undefined cases
 4. **Use path mapping** - Import using `~/*` instead of relative paths for consistency
@@ -783,7 +763,7 @@ same version to the registry twice.
 
 6. **Follow import sorting** - Use the perfectionist plugin rules for import order
 7. **Sort JSON keys** - All JSON objects must have alphabetically sorted keys
-8. **Use consistent formatting** - Follow Prettier rules for 80-character lines and 2-space indentation
+8. **Use consistent formatting** - Run `bun run fmt` for 80-character lines and 2-space indentation
 
 ### MCP Server Development Requirements
 
@@ -798,10 +778,10 @@ Before committing any changes, ensure:
 
 ### Code Quality Requirements
 
-- [ ] `yarn lint:fix` passes without errors (ESLint compliance)
-- [ ] `yarn prettier:write` has been run (formatting consistency)
-- [ ] `yarn type-check` passes without errors (TypeScript strict mode)
-- [ ] `yarn build` succeeds (compilation verification)
+- [ ] `bun run lint:fix` passes without errors (lint compliance)
+- [ ] `bun run fmt` has been run (formatting consistency)
+- [ ] `bun run type-check` passes without errors (TypeScript strict mode)
+- [ ] `bun run build` succeeds (compilation verification)
 
 ### Code Standards Requirements
 

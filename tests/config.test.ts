@@ -3,7 +3,7 @@
  * Tests getProxyConfig function with comprehensive coverage
  */
 
-import { afterEach, beforeEach, describe, expect, test } from "@jest/globals";
+import { afterEach, beforeEach, describe, expect, test } from "bun:test";
 
 import { getProxyConfig } from "../src/config.js";
 

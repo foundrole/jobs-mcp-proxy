@@ -2,14 +2,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 
-import {
-  afterEach,
-  beforeEach,
-  describe,
-  expect,
-  jest,
-  test,
-} from "@jest/globals";
+import { afterEach, beforeEach, describe, expect, jest, test } from "bun:test";
 
 import { CALLBACK_PATH, createBrowserOAuth } from "../src/browser-oauth.js";
 
@@ -41,7 +34,7 @@ describe("createBrowserOAuth", () => {
     );
     expect(second.provider.redirectUrl).toBe(first.provider.redirectUrl);
     expect(first.provider.clientMetadata.redirect_uris).toEqual([
-      first.provider.redirectUrl,
+      String(first.provider.redirectUrl),
     ]);
     expect(first.provider.clientMetadata.token_endpoint_auth_method).toBe(
       "none"

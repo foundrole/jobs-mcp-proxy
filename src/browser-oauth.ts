@@ -100,7 +100,7 @@ class AuthStateStore {
   }
 
   private write(serverState: ServerAuthState): void {
-    let all: Record<string, ServerAuthState> = {};
+    let all: Record<string, ServerAuthState>;
     try {
       all = JSON.parse(fs.readFileSync(this.filePath, "utf8"));
     } catch {

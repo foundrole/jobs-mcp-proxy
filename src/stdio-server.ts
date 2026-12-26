@@ -45,7 +45,7 @@ export const startStdioServer = async ({
 
   const connectClient = async (transport: StreamableHTTPClientTransport) => {
     const client = new Client(originalClientInfo, { capabilities: {} });
-    await client.connect(transport as any);
+    await client.connect(transport);
     return client;
   };
 

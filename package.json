@@ -48,40 +48,25 @@
     "dist"
   ],
   "scripts": {
-    "build": "tsc && tsc-alias",
-    "dev": "nodemon --exec \"node --import=tsx/esm src/cli.ts\"",
-    "dev:debug": "nodemon --exec \"node --inspect --import=tsx/esm src/cli.ts\"",
-    "lint": "eslint . --ext .ts,.tsx",
-    "lint:fix": "eslint . --ext .ts,.tsx --fix",
+    "build": "rm -rf dist && bun build src/cli.ts src/index.ts --target=node --packages=external --splitting --sourcemap=linked --dts --outdir=dist",
+    "check": "bun run --parallel type-check lint fmt:check test",
+    "dev": "bun --watch src/cli.ts",
+    "dev:debug": "bun --inspect --watch src/cli.ts",
+    "fmt": "bun fmt --no-script",
+    "fmt:check": "bun fmt --no-script --check",
+    "lint": "bun lint --no-script --type-aware",
+    "lint:fix": "bun lint --no-script --type-aware --fix",
     "prepare": "husky",
-    "prepublishOnly": "yarn test && yarn build",
-    "prettier:check": "prettier . --check",
-    "prettier:write": "prettier . --write",
+    "prepublishOnly": "bun run test && bun run build",
     "publish:npm": "npm_config_registry=https://registry.npmjs.org/ npm publish --access public",
     "release": "node scripts/release.mjs",
-    "snapshot:catalog": "npm run build && node scripts/snapshot-catalog.mjs",
+    "snapshot:catalog": "bun scripts/snapshot-catalog.mjs",
     "start": "node dist/cli.js",
-    "test": "jest",
-    "test:coverage": "jest --coverage",
-    "test:watch": "jest --watch",
-    "type-check": "tsc --noEmit",
-    "version": "node scripts/sync-server-json.js && git add server.json .claude-plugin/plugin.json .cursor-plugin/plugin.json .grok-plugin/plugin.json claude-plugin/.claude-plugin/plugin.json gemini-extension.json plugin.json"
-  },
-  "lint-staged": {
-    "*.{ts,tsx}": [
-      "prettier --write",
-      "eslint --fix"
-    ],
-    "*.{json,jsonc}": [
-      "prettier --write"
-    ],
-    "*.md": [
-      "prettier --write"
-    ]
-  },
-  "resolutions": {
-    "glob": "^14.0.9",
-    "minimatch": "^11.0.13"
+    "test": "bun test --parallel",
+    "test:coverage": "bun test --coverage",
+    "test:watch": "bun test --watch",
+    "type-check": "bun check --no-script -p tsconfig.json && bun check --no-script -p tests/tsconfig.json",
+    "version": "bun scripts/sync-server-json.js && git add server.json .claude-plugin/plugin.json .cursor-plugin/plugin.json .grok-plugin/plugin.json claude-plugin/.claude-plugin/plugin.json gemini-extension.json plugin.json"
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "1.32.2",
@@ -91,34 +76,17 @@
     "zod": "^4.3.5"
   },
   "devDependencies": {
-    "@jest/globals": "^30.0.5",
-    "@types/jest": "^30.0.0",
+    "@types/bun": "1.5.0",
     "@types/node": "^24.19.5",
     "@types/plist": "^3.0.5",
     "@types/win-version-info": "^3.1.3",
-    "@typescript-eslint/eslint-plugin": "^8.76.0",
-    "@typescript-eslint/parser": "^8.76.0",
-    "eslint": "^10.17.0",
-    "eslint-config-prettier": "^10.2.0",
-    "eslint-plugin-jsonc": "^3.4.2",
     "eslint-plugin-perfectionist": "^5.14.0",
-    "eslint-plugin-prettier": "^5.5.1",
-    "husky": "^9.1.7",
-    "jest": "^30.0.5",
-    "jest-environment-node": "^30.0.5",
-    "jsonc-eslint-parser": "^3.3.2",
-    "nodemon": "^3.1.10",
-    "prettier": "^3.10.3",
-    "prettier-plugin-packagejson": "^3.1.0",
-    "ts-jest": "^29.4.1",
-    "tsc-alias": "1.9.12",
-    "tsx": "^4.23.16",
-    "typescript": "^6.0.3",
-    "typescript-eslint": "^8.76.0"
+    "husky": "^9.1.7"
   },
   "optionalDependencies": {
     "elfy": "^1.0.0"
   },
+  "packageManager": "bun@1.5.0",
   "engines": {
     "node": ">=24.12.0"
   },

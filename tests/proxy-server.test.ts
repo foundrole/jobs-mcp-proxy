@@ -5,14 +5,7 @@
 
 // @ts-nocheck - Complex mocking scenarios with MCP SDK types
 
-import {
-  afterEach,
-  beforeEach,
-  describe,
-  expect,
-  jest,
-  test,
-} from "@jest/globals";
+import { afterEach, beforeEach, describe, expect, jest, test } from "bun:test";
 
 // Create mock implementations using jest.fn with manual implementation
 const mockClient = {
@@ -188,7 +181,7 @@ describe("proxy-server Tests", () => {
         method: "notifications/message",
         params: { level: "info", message: "test" },
       };
-      await (serverLogHandler as any)(logArgs);
+      await serverLogHandler(logArgs);
 
       expect(mockClient.notification).toHaveBeenCalledWith(logArgs);
     });
@@ -216,7 +209,7 @@ describe("proxy-server Tests", () => {
         method: "notifications/message",
         params: { level: "error", message: "test error" },
       };
-      await (clientLogHandler as any)(logArgs);
+      await clientLogHandler(logArgs);
 
       expect(mockServer.notification).toHaveBeenCalledWith(logArgs);
     });
@@ -276,7 +269,7 @@ describe("proxy-server Tests", () => {
       expect(getPromptHandler).toBeDefined();
 
       const promptArgs = { params: { arguments: {}, name: "test-prompt" } };
-      const result = await (getPromptHandler as any)(promptArgs);
+      const result = await getPromptHandler(promptArgs);
 
       expect(mockClient.getPrompt).toHaveBeenCalledWith(promptArgs.params);
       expect(result).toEqual({
@@ -304,7 +297,7 @@ describe("proxy-server Tests", () => {
       expect(listPromptsHandler).toBeDefined();
 
       const listArgs = { params: { cursor: "test" } };
-      const result = await (listPromptsHandler as any)(listArgs);
+      const result = await listPromptsHandler(listArgs);
 
       expect(mockClient.listPrompts).toHaveBeenCalledWith(listArgs.params);
       expect(result).toEqual({
@@ -397,7 +390,7 @@ describe("proxy-server Tests", () => {
       expect(listResourcesHandler).toBeDefined();
 
       const listArgs = { params: { cursor: "test" } };
-      const result = await (listResourcesHandler as any)(listArgs);
+      const result = await listResourcesHandler(listArgs);
 
       expect(mockClient.listResources).toHaveBeenCalledWith(listArgs.params);
       expect(result).toEqual({
@@ -423,7 +416,7 @@ describe("proxy-server Tests", () => {
       expect(readResourceHandler).toBeDefined();
 
       const readArgs = { params: { uri: "test://resource" } };
-      const result = await (readResourceHandler as any)(readArgs);
+      const result = await readResourceHandler(readArgs);
 
       expect(mockClient.readResource).toHaveBeenCalledWith(readArgs.params);
       expect(result).toEqual({
@@ -449,7 +442,7 @@ describe("proxy-server Tests", () => {
       expect(subscribeHandler).toBeDefined();
 
       const subscribeArgs = { params: { uri: "test://resource" } };
-      const result = await (subscribeHandler as any)(subscribeArgs);
+      const result = await subscribeHandler(subscribeArgs);
 
       expect(mockClient.subscribeResource).toHaveBeenCalledWith(
         subscribeArgs.params
@@ -478,7 +471,7 @@ describe("proxy-server Tests", () => {
         method: "notifications/resources/updated",
         params: { uri: "test://resource" },
       };
-      await (updateHandler as any)(updateArgs);
+      await updateHandler(updateArgs);
 
       expect(mockClient.notification).toHaveBeenCalledWith(updateArgs);
     });
@@ -522,7 +515,7 @@ describe("proxy-server Tests", () => {
       expect(callToolHandler).toBeDefined();
 
       const toolArgs = { params: { arguments: {}, name: "test-tool" } };
-      const result = await (callToolHandler as any)(toolArgs);
+      const result = await callToolHandler(toolArgs);
 
       expect(mockClient.callTool).toHaveBeenCalledWith(toolArgs.params);
       expect(result).toEqual({
@@ -548,7 +541,7 @@ describe("proxy-server Tests", () => {
       expect(listToolsHandler).toBeDefined();
 
       const listArgs = { params: { cursor: "test" } };
-      const result = await (listToolsHandler as any)(listArgs);
+      const result = await listToolsHandler(listArgs);
 
       expect(mockClient.listTools).toHaveBeenCalledWith(listArgs.params);
       expect(result).toEqual({
@@ -596,7 +589,7 @@ describe("proxy-server Tests", () => {
           ref: { name: "test", type: "ref/prompt" as const },
         },
       };
-      const result = await (completeHandler as any)(completeArgs);
+      const result = await completeHandler(completeArgs);
 
       expect(mockClient.complete).toHaveBeenCalledWith(completeArgs.params);
       expect(result).toEqual({
@@ -635,7 +628,7 @@ describe("proxy-server Tests", () => {
         (call: any[]) => call[0] === ListToolsRequestSchema
       )?.[1];
 
-      const result = await (listToolsHandler as any)({ params: {} });
+      const result = await listToolsHandler({ params: {} });
 
       expect(getClient).toHaveBeenCalled();
       expect(alternateClient.listTools).toHaveBeenCalled();
@@ -661,7 +654,7 @@ describe("proxy-server Tests", () => {
         (call: any[]) => call[0] === ListToolsRequestSchema
       )?.[1];
 
-      await (listToolsHandler as any)({ params: {} });
+      await listToolsHandler({ params: {} });
 
       expect(getClient).toHaveBeenCalled();
       expect(mockClient.listTools).toHaveBeenCalled();
@@ -680,7 +673,7 @@ describe("proxy-server Tests", () => {
         (call: any[]) => call[0] === ListToolsRequestSchema
       )?.[1];
 
-      await (listToolsHandler as any)({ params: {} });
+      await listToolsHandler({ params: {} });
 
       expect(mockClient.listTools).toHaveBeenCalled();
     });
@@ -780,7 +773,7 @@ describe("proxy-server Tests", () => {
         (call: any[]) => call[0] === ListToolsRequestSchema
       )?.[1];
 
-      await expect((listToolsHandler as any)({ params: {} })).rejects.toThrow(
+      await expect(listToolsHandler({ params: {} })).rejects.toThrow(
         "Client method failed"
       );
     });
@@ -809,7 +802,7 @@ describe("proxy-server Tests", () => {
         method: "notifications/message",
         params: { level: "info", message: "test" },
       };
-      await expect((serverLogHandler as any)(logArgs)).rejects.toThrow(
+      await expect(serverLogHandler(logArgs)).rejects.toThrow(
         "Notification failed"
       );
     });
