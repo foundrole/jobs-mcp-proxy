@@ -18,7 +18,7 @@ Use the tracker and alert tools for the requested action. `tracker_update` sets 
 
 ## Resume and application workflows
 
-The FoundRole profile can be filled in the conversation: `resumes_upload` saves an attached resume, `resume_text_save` saves resume text, `profile_background_save` saves skills, jobs, education and certificates the person described and confirmed, `profile_role_set` saves the target role, and `profile_conditions_save` saves remote only and the right to work.
+The FoundRole profile can be filled in the conversation: `resumes_upload` saves an attached resume, `resume_text_save` saves resume text, `profile_background_save` saves skills, jobs, education and certificates the person described and confirmed, `profile_role_set` saves the target role, and `profile_conditions_save` saves where they want to work (remote only, hybrid, on-site or any) and the right to work.
 
 Use `resume_check` to explain what hiring software reads. Give it either the original `resume_text` or the selected FoundRole `resume_id`; leaving both out checks the primary upload. Use the returned findings and optional `studioContinuation.url` for the next step in Resume Studio.
 

@@ -16,11 +16,11 @@ description: Use FoundRole to review a saved profile or resume, save a resume or
 | Save an attached resume file to the account | `resumes_upload` |
 | Save resume text from the conversation to the account | `resume_text_save` with the full `resume_text` |
 | Save what the person tells about their work, without a resume | `profile_background_save` |
-| Save remote only, the right to work, a need for sponsorship or employers the person does not want to see | `profile_conditions_save` |
+| Save where the person wants to work (remote only, hybrid, on-site or any), the right to work, a need for sponsorship or employers the person does not want to see | `profile_conditions_save` |
 
 ## Fill the profile in the conversation
 
-An empty or thin profile can be filled here, without a visit to the website, when these save tools are exposed in the session. The first resume on the account is the shortest way: it fills experience, education, skills and role in one step. A later resume is saved beside it and leaves the profile as it is; the save says so, and the person can use the new one for the profile from the returned link. When the resume is already in the conversation, ask once whether to save it to their FoundRole account, and pass its text unchanged.
+An empty or thin profile can be filled here, without a visit to the website, when these save tools are exposed in the session. The first uploaded resume on the account is the shortest way: it fills experience, education, skills and role in one step, and replaces an imported LinkedIn profile. A later resume is saved beside it and leaves the profile as it is; the save says so, and the person can use the new one for the profile from the returned link. When the resume is already in the conversation, ask once whether to save it to their FoundRole account, and pass its text unchanged.
 
 Without a resume, two questions are enough:
 

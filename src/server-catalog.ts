@@ -269,7 +269,7 @@ export const SERVER_CATALOG: ServerCatalog = {
         title: "Foundrole job search: SKILL.md",
         uri: "skill://foundrole-job-search/SKILL.md",
         mimeType: "application/octet-stream",
-        size: 6145,
+        size: 6195,
       },
       {
         name: "skill://foundrole-job-search/agents/openai.yaml",
@@ -304,7 +304,7 @@ export const SERVER_CATALOG: ServerCatalog = {
         title: "Foundrole job search: references/profile-recommendations.md",
         uri: "skill://foundrole-job-search/references/profile-recommendations.md",
         mimeType: "application/octet-stream",
-        size: 3320,
+        size: 3370,
       },
       {
         name: "skill://foundrole-job-search/references/search-criteria.md",
@@ -339,7 +339,7 @@ export const SERVER_CATALOG: ServerCatalog = {
         title: "Foundrole resume workflows: SKILL.md",
         uri: "skill://foundrole-resume-workflows/SKILL.md",
         mimeType: "application/octet-stream",
-        size: 5841,
+        size: 5950,
       },
       {
         name: "skill://foundrole-resume-workflows/agents/openai.yaml",

@@ -40,7 +40,7 @@ Use the tools actually exposed in this session and their current schemas. Model-
 | Schedule follow-up or email notifications | `tracker_update` for a reminder or `job_alert_subscribe` for email alerts through that reference |
 | Act on new matches in the host | Host event-task workflow through the monitoring reference |
 | Check resume machine readability | `resume_check`; follow its returned mode, findings and next actions |
-| Fill the FoundRole profile from the conversation | `resumes_upload` for an attached resume, `resume_text_save` for resume text, `profile_background_save` for work described without a resume, `profile_role_set` for the target role, `profile_conditions_save` for remote only and the right to work; each saves what the user asks to save or confirms |
+| Fill the FoundRole profile from the conversation | `resumes_upload` for an attached resume, `resume_text_save` for resume text, `profile_background_save` for work described without a resume, `profile_role_set` for the target role, `profile_conditions_save` for where they want to work (remote only, hybrid, on-site or any) and the right to work; each saves what the user asks to save or confirms |
 | Identify an employer by name or domain | `company_lookup`; use the confirmed candidate’s `lookupValue` in a job search |
 | Career guidance, company research or interview preparation | `knowledge_search` and its relevant returned articles; `knowledge_topics` for topic discovery |
 | Tell FoundRole what is missing or does not work | `feedback_send` with the person's own words, when they ask to send it |
