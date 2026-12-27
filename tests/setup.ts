@@ -5,40 +5,20 @@
 import { afterAll, afterEach, beforeEach, expect, jest } from "bun:test";
 
 // Set up global mocks for external dependencies
-jest.mock("@modelcontextprotocol/sdk/server/index.js", () =>
+jest.mock("@modelcontextprotocol/server", () =>
   import("./mocks/mcp-sdk.js").then((m) => ({ Server: m.Server }))
 );
 
-jest.mock("@modelcontextprotocol/sdk/client/index.js", () =>
-  import("./mocks/mcp-sdk.js").then((m) => ({ Client: m.Client }))
-);
-
-jest.mock("@modelcontextprotocol/sdk/server/stdio.js", () =>
+jest.mock("@modelcontextprotocol/server/stdio", () =>
   import("./mocks/mcp-sdk.js").then((m) => ({
     StdioServerTransport: m.StdioServerTransport,
   }))
 );
 
-jest.mock("@modelcontextprotocol/sdk/client/streamableHttp.js", () =>
+jest.mock("@modelcontextprotocol/client", () =>
   import("./mocks/mcp-sdk.js").then((m) => ({
+    Client: m.Client,
     StreamableHTTPClientTransport: m.StreamableHTTPClientTransport,
-  }))
-);
-
-jest.mock("@modelcontextprotocol/sdk/types.js", () =>
-  import("./mocks/mcp-sdk.js").then((m) => ({
-    CallToolRequestSchema: m.CallToolRequestSchema,
-    CompleteRequestSchema: m.CompleteRequestSchema,
-    GetPromptRequestSchema: m.GetPromptRequestSchema,
-    ListPromptsRequestSchema: m.ListPromptsRequestSchema,
-    ListResourcesRequestSchema: m.ListResourcesRequestSchema,
-    ListResourceTemplatesRequestSchema: m.ListResourceTemplatesRequestSchema,
-    ListToolsRequestSchema: m.ListToolsRequestSchema,
-    LoggingMessageNotificationSchema: m.LoggingMessageNotificationSchema,
-    ReadResourceRequestSchema: m.ReadResourceRequestSchema,
-    ResourceUpdatedNotificationSchema: m.ResourceUpdatedNotificationSchema,
-    SubscribeRequestSchema: m.SubscribeRequestSchema,
-    UnsubscribeRequestSchema: m.UnsubscribeRequestSchema,
   }))
 );
 

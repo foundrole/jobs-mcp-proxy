@@ -1,15 +1,11 @@
-import { UnauthorizedError } from "@modelcontextprotocol/sdk/client/auth.js";
-import { Client } from "@modelcontextprotocol/sdk/client/index.js";
-import { StreamableHTTPClientTransport } from "@modelcontextprotocol/sdk/client/streamableHttp.js";
-import { Server } from "@modelcontextprotocol/sdk/server/index.js";
-import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
-import type { ServerCapabilities } from "@modelcontextprotocol/sdk/types.js";
 import {
-  ListPromptsRequestSchema,
-  ListResourcesRequestSchema,
-  ListResourceTemplatesRequestSchema,
-  ListToolsRequestSchema,
-} from "@modelcontextprotocol/sdk/types.js";
+  UnauthorizedError,
+  Client,
+  StreamableHTTPClientTransport,
+} from "@modelcontextprotocol/client";
+import { Server } from "@modelcontextprotocol/server";
+import type { ServerCapabilities } from "@modelcontextprotocol/server";
+import { StdioServerTransport } from "@modelcontextprotocol/server/stdio";
 
 import { createBrowserOAuth } from "./browser-oauth.js";
 import { extractClientInfoFromParent } from "./client-detector.js";
@@ -55,7 +51,7 @@ export const startStdioServer = async ({
       return await connectClient(transport);
     } catch (error) {
       if (!(error instanceof UnauthorizedError)) throw error;
-      await transport.finishAuth(await oauth.authorizationCode());
+      await transport.finishAuth(await oauth.authorizationResponse());
       return connectClient(createTransport());
     }
   };
@@ -84,23 +80,21 @@ export const startStdioServer = async ({
     serverCapabilities: BRIDGE_CAPABILITIES,
   });
 
-  stdioServer.setRequestHandler(ListToolsRequestSchema, async (request) =>
+  stdioServer.setRequestHandler("tools/list", async (request) =>
     connected ? connected.listTools(request.params) : SERVER_CATALOG.tools
   );
-  stdioServer.setRequestHandler(ListPromptsRequestSchema, async (request) =>
+  stdioServer.setRequestHandler("prompts/list", async (request) =>
     connected ? connected.listPrompts(request.params) : SERVER_CATALOG.prompts
   );
-  stdioServer.setRequestHandler(ListResourcesRequestSchema, async (request) =>
+  stdioServer.setRequestHandler("resources/list", async (request) =>
     connected
       ? connected.listResources(request.params)
       : SERVER_CATALOG.resources
   );
-  stdioServer.setRequestHandler(
-    ListResourceTemplatesRequestSchema,
-    async (request) =>
-      connected
-        ? connected.listResourceTemplates(request.params)
-        : SERVER_CATALOG.resourceTemplates
+  stdioServer.setRequestHandler("resources/templates/list", async (request) =>
+    connected
+      ? connected.listResourceTemplates(request.params)
+      : SERVER_CATALOG.resourceTemplates
   );
 
   await stdioServer.connect(new StdioServerTransport());

@@ -1,20 +1,5 @@
-import type { Client } from "@modelcontextprotocol/sdk/client/index.js";
-import type { Server } from "@modelcontextprotocol/sdk/server/index.js";
-import type { ServerCapabilities } from "@modelcontextprotocol/sdk/types.js";
-import {
-  CallToolRequestSchema,
-  CompleteRequestSchema,
-  GetPromptRequestSchema,
-  ListPromptsRequestSchema,
-  ListResourcesRequestSchema,
-  ListResourceTemplatesRequestSchema,
-  ListToolsRequestSchema,
-  LoggingMessageNotificationSchema,
-  ReadResourceRequestSchema,
-  ResourceUpdatedNotificationSchema,
-  SubscribeRequestSchema,
-  UnsubscribeRequestSchema,
-} from "@modelcontextprotocol/sdk/types.js";
+import type { Client } from "@modelcontextprotocol/client";
+import type { Server, ServerCapabilities } from "@modelcontextprotocol/server";
 
 export const proxyServer = async ({
   client,
@@ -34,14 +19,11 @@ export const proxyServer = async ({
   };
 
   if (serverCapabilities?.logging) {
-    server.setNotificationHandler(
-      LoggingMessageNotificationSchema,
-      async (args) => {
-        return (await getCurrentClient()).notification(args);
-      }
-    );
+    server.setNotificationHandler("notifications/message", async (args) => {
+      return (await getCurrentClient()).notification(args);
+    });
     (await getCurrentClient()).setNotificationHandler(
-      LoggingMessageNotificationSchema,
+      "notifications/message",
       async (args) => {
         return server.notification(args);
       }
@@ -49,60 +31,57 @@ export const proxyServer = async ({
   }
 
   if (serverCapabilities?.prompts) {
-    server.setRequestHandler(GetPromptRequestSchema, async (args) => {
+    server.setRequestHandler("prompts/get", async (args) => {
       return (await getCurrentClient()).getPrompt(args.params);
     });
 
-    server.setRequestHandler(ListPromptsRequestSchema, async (args) => {
+    server.setRequestHandler("prompts/list", async (args) => {
       return (await getCurrentClient()).listPrompts(args.params);
     });
   }
 
   if (serverCapabilities?.resources) {
-    server.setRequestHandler(ListResourcesRequestSchema, async (args) => {
+    server.setRequestHandler("resources/list", async (args) => {
       return (await getCurrentClient()).listResources(args.params);
     });
 
-    server.setRequestHandler(
-      ListResourceTemplatesRequestSchema,
-      async (args) => {
-        return (await getCurrentClient()).listResourceTemplates(args.params);
-      }
-    );
+    server.setRequestHandler("resources/templates/list", async (args) => {
+      return (await getCurrentClient()).listResourceTemplates(args.params);
+    });
 
-    server.setRequestHandler(ReadResourceRequestSchema, async (args) => {
+    server.setRequestHandler("resources/read", async (args) => {
       return (await getCurrentClient()).readResource(args.params);
     });
 
     if (serverCapabilities?.resources.subscribe) {
       server.setNotificationHandler(
-        ResourceUpdatedNotificationSchema,
+        "notifications/resources/updated",
         async (args) => {
           return (await getCurrentClient()).notification(args);
         }
       );
 
-      server.setRequestHandler(SubscribeRequestSchema, async (args) => {
+      server.setRequestHandler("resources/subscribe", async (args) => {
         return (await getCurrentClient()).subscribeResource(args.params);
       });
 
-      server.setRequestHandler(UnsubscribeRequestSchema, async (args) => {
+      server.setRequestHandler("resources/unsubscribe", async (args) => {
         return (await getCurrentClient()).unsubscribeResource(args.params);
       });
     }
   }
 
   if (serverCapabilities?.tools) {
-    server.setRequestHandler(CallToolRequestSchema, async (args) => {
+    server.setRequestHandler("tools/call", async (args) => {
       return (await getCurrentClient()).callTool(args.params);
     });
 
-    server.setRequestHandler(ListToolsRequestSchema, async (args) => {
+    server.setRequestHandler("tools/list", async (args) => {
       return (await getCurrentClient()).listTools(args.params);
     });
   }
 
-  server.setRequestHandler(CompleteRequestSchema, async (args) => {
+  server.setRequestHandler("completion/complete", async (args) => {
     return (await getCurrentClient()).complete(args.params);
   });
 };

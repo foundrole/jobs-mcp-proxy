@@ -6,7 +6,7 @@ This document defines the comprehensive rules and guidelines for working with th
 
 The jobs-mcp-proxy project is a **stdio → Streamable HTTP bridge** for the FoundRole MCP server: it lets stdio-only MCP clients (LM Studio, Perplexity, older editors) talk to `https://www.foundrole.com/mcp`, including the OAuth sign-in flow. It is published to npm as `@foundrole/ai-job-search-mcp` and listed in the official MCP Registry; the repo's README doubles as FoundRole's public MCP documentation and SEO anchor on GitHub.
 
-- **MCP SDK Version**: @modelcontextprotocol/sdk (see `package.json` for the pinned version; protocol version is negotiated by the SDK on connect)
+- **MCP SDK Version**: v2, @modelcontextprotocol/client and @modelcontextprotocol/server (see `package.json` for the pinned version; protocol version is negotiated by the SDK on connect)
 - **Transport**: stdio on the client side, Streamable HTTP to the FoundRole endpoint
 - **Primary Function**: bridge stdio clients to the remote FoundRole MCP server
 - **Code Quality**: Strict TypeScript, comprehensive linting, and modern development tooling
@@ -316,14 +316,11 @@ Always use `import type` for type-only imports:
 
 ```typescript
 // ✅ Correct
-import type { Server } from "@modelcontextprotocol/sdk/server/index.js";
-import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
+import type { Server } from "@modelcontextprotocol/server";
+import { StdioServerTransport } from "@modelcontextprotocol/server/stdio";
 
 // ❌ Incorrect
-import {
-  Server,
-  StdioServerTransport,
-} from "@modelcontextprotocol/sdk/server/index.js";
+import { Server } from "@modelcontextprotocol/server";
 ```
 
 ### Export Sorting
@@ -374,14 +371,14 @@ This project enforces strict JSON formatting rules in `tests/manifests.test.ts`:
 
 ## MCP Server Development
 
-This project implements a basic MCP stdio server using the @modelcontextprotocol/sdk that provides a foundation for building MCP applications.
+This project implements a basic MCP stdio server using the official MCP TypeScript SDK that provides a foundation for building MCP applications.
 
 ### MCP Server Architecture
 
 #### Core Components
 
 1. **Main Entry Point** (`src/index.ts`) - MCP server initialization and startup
-2. **@modelcontextprotocol/sdk** - Official MCP SDK for server implementation
+2. **@modelcontextprotocol/server** and **@modelcontextprotocol/client** - Official MCP SDK for the stdio side and the FoundRole side
 3. **Environment Configuration** - Basic server configuration
 
 #### MCP Server Implementation
@@ -389,8 +386,8 @@ This project implements a basic MCP stdio server using the @modelcontextprotocol
 The current implementation provides a basic MCP server using the official SDK:
 
 ```typescript
-import { Server } from "@modelcontextprotocol/sdk/server/index.js";
-import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
+import { Server } from "@modelcontextprotocol/server";
+import { StdioServerTransport } from "@modelcontextprotocol/server/stdio";
 
 // ✅ Current implementation - Basic MCP server
 const server = new Server(
@@ -437,7 +434,7 @@ To extend this basic server with actual MCP tools:
 
 ```typescript
 // Add tool registration
-server.setRequestHandler(CallToolRequestSchema, async (request) => {
+server.setRequestHandler("tools/call", async (request) => {
   // Tool implementation logic
   return {
     content: [
@@ -453,7 +450,7 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
 #### 2. Adding Resources
 
 ```typescript
-server.setRequestHandler(ListResourcesRequestSchema, async () => {
+server.setRequestHandler("resources/list", async () => {
   return {
     resources: [
       // Resource definitions
@@ -738,7 +735,7 @@ same version to the registry twice.
 
 ### Core Dependencies
 
-- **@modelcontextprotocol/sdk** - Official MCP protocol implementation (version pinned in `package.json`)
+- **@modelcontextprotocol/client**, **@modelcontextprotocol/server** - Official MCP protocol implementation (versions pinned in `package.json`). They bring `zod` themselves; do not declare it here, directories flag its version range
 
 ### Development Dependencies
 

@@ -6,12 +6,13 @@ import type { AddressInfo } from "node:net";
 import os from "node:os";
 import path from "node:path";
 
-import type { OAuthClientProvider } from "@modelcontextprotocol/sdk/client/auth.js";
 import type {
   OAuthClientInformationMixed,
   OAuthClientMetadata,
+  OAuthClientProvider,
+  OAuthDiscoveryState,
   OAuthTokens,
-} from "@modelcontextprotocol/sdk/shared/auth.js";
+} from "@modelcontextprotocol/client";
 
 export const OAUTH_CLIENT_NAME = "FoundRole MCP bridge";
 export const CALLBACK_PATH = "/callback";
@@ -28,6 +29,7 @@ export interface ServerAuthState {
   callbackPort?: number;
   clientInformation?: OAuthClientInformationMixed;
   codeVerifier?: string;
+  discoveryState?: OAuthDiscoveryState;
   oauthState?: string;
   tokens?: OAuthTokens;
 }
@@ -36,7 +38,7 @@ export type BrowserOpener = (url: string) => Promise<void>;
 
 export interface BrowserOAuth {
   provider: OAuthClientProvider;
-  authorizationCode: () => Promise<string>;
+  authorizationResponse: () => Promise<URLSearchParams>;
 }
 
 export const defaultStateDir = (): string =>
@@ -117,7 +119,7 @@ class AuthStateStore {
 const awaitCallback = (
   port: number,
   expectedState: string | undefined
-): Promise<string> =>
+): Promise<URLSearchParams> =>
   new Promise((resolve, reject) => {
     const server = http.createServer((request, response) => {
       const requestUrl = new URL(request.url ?? "/", `http://${LOOPBACK_HOST}`);
@@ -125,18 +127,18 @@ const awaitCallback = (
         response.writeHead(404).end();
         return;
       }
-      const code = requestUrl.searchParams.get("code");
+      const hasCode = Boolean(requestUrl.searchParams.get("code"));
       const stateMatches =
         expectedState === undefined ||
         requestUrl.searchParams.get("state") === expectedState;
-      const succeeded = Boolean(code) && stateMatches;
+      const succeeded = hasCode && stateMatches;
       response
         .writeHead(succeeded ? 200 : 400, { "Content-Type": "text/html" })
         .end(succeeded ? SIGNED_IN_PAGE : SIGN_IN_FAILED_PAGE);
       clearTimeout(timeout);
       server.close();
-      if (succeeded && code) {
-        resolve(code);
+      if (succeeded) {
+        resolve(requestUrl.searchParams);
       } else {
         reject(
           new Error(
@@ -173,7 +175,7 @@ export const createBrowserOAuth = async ({
   const callbackPort = store.read().callbackPort ?? (await findFreePort());
   store.update({ callbackPort });
   const redirectUrl = `http://${LOOPBACK_HOST}:${callbackPort}${CALLBACK_PATH}`;
-  let pendingCode: Promise<string> | undefined;
+  let pendingResponse: Promise<URLSearchParams> | undefined;
 
   const provider: OAuthClientProvider = {
     clientInformation: () => store.read().clientInformation,
@@ -191,16 +193,20 @@ export const createBrowserOAuth = async ({
       if (!codeVerifier) throw new Error("No PKCE code verifier saved");
       return codeVerifier;
     },
+    discoveryState: () => store.read().discoveryState,
     invalidateCredentials: (scope) => {
       if (scope === "all" || scope === "client") {
         store.forget("clientInformation", "tokens");
       }
       if (scope === "all" || scope === "tokens") store.forget("tokens");
       if (scope === "all" || scope === "verifier") store.forget("codeVerifier");
+      if (scope === "all" || scope === "discovery") {
+        store.forget("discoveryState");
+      }
     },
     redirectToAuthorization: async (authorizationUrl) => {
-      pendingCode = awaitCallback(callbackPort, store.read().oauthState);
-      pendingCode.catch(() => undefined);
+      pendingResponse = awaitCallback(callbackPort, store.read().oauthState);
+      pendingResponse.catch(() => undefined);
       await openBrowser(authorizationUrl.toString());
     },
     get redirectUrl() {
@@ -209,6 +215,7 @@ export const createBrowserOAuth = async ({
     saveClientInformation: (clientInformation) =>
       store.update({ clientInformation }),
     saveCodeVerifier: (codeVerifier) => store.update({ codeVerifier }),
+    saveDiscoveryState: (discoveryState) => store.update({ discoveryState }),
     saveTokens: (tokens) => store.update({ tokens }),
     state: () => {
       const oauthState = randomBytes(16).toString("hex");
@@ -219,11 +226,11 @@ export const createBrowserOAuth = async ({
   };
 
   return {
-    authorizationCode: () => {
-      if (!pendingCode) {
+    authorizationResponse: () => {
+      if (!pendingResponse) {
         return Promise.reject(new Error("FoundRole sign-in was not started"));
       }
-      return pendingCode;
+      return pendingResponse;
     },
     provider,
   };

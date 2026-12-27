@@ -2,31 +2,18 @@
 
 import { beforeEach, describe, expect, jest, test } from "bun:test";
 
-jest.mock("@modelcontextprotocol/sdk/client/index.js", () => ({
+jest.mock("@modelcontextprotocol/client", () => ({
   Client: jest.fn(),
-}));
-
-jest.mock("@modelcontextprotocol/sdk/server/index.js", () => ({
-  Server: jest.fn(),
-}));
-
-jest.mock("@modelcontextprotocol/sdk/server/stdio.js", () => ({
-  StdioServerTransport: jest.fn(),
-}));
-
-jest.mock("@modelcontextprotocol/sdk/client/streamableHttp.js", () => ({
   StreamableHTTPClientTransport: jest.fn(),
-}));
-
-jest.mock("@modelcontextprotocol/sdk/client/auth.js", () => ({
   UnauthorizedError: class UnauthorizedError extends Error {},
 }));
 
-jest.mock("@modelcontextprotocol/sdk/types.js", () => ({
-  ListPromptsRequestSchema: { method: "prompts/list" },
-  ListResourcesRequestSchema: { method: "resources/list" },
-  ListResourceTemplatesRequestSchema: { method: "resources/templates/list" },
-  ListToolsRequestSchema: { method: "tools/list" },
+jest.mock("@modelcontextprotocol/server", () => ({
+  Server: jest.fn(),
+}));
+
+jest.mock("@modelcontextprotocol/server/stdio", () => ({
+  StdioServerTransport: jest.fn(),
 }));
 
 jest.mock("../src/client-detector.js", () => ({
@@ -41,17 +28,13 @@ jest.mock("../src/browser-oauth.js", () => ({
   createBrowserOAuth: jest.fn(),
 }));
 
-import { UnauthorizedError } from "@modelcontextprotocol/sdk/client/auth.js";
-import { Client } from "@modelcontextprotocol/sdk/client/index.js";
-import { StreamableHTTPClientTransport } from "@modelcontextprotocol/sdk/client/streamableHttp.js";
-import { Server } from "@modelcontextprotocol/sdk/server/index.js";
-import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
 import {
-  ListPromptsRequestSchema,
-  ListResourcesRequestSchema,
-  ListResourceTemplatesRequestSchema,
-  ListToolsRequestSchema,
-} from "@modelcontextprotocol/sdk/types.js";
+  UnauthorizedError,
+  Client,
+  StreamableHTTPClientTransport,
+} from "@modelcontextprotocol/client";
+import { Server } from "@modelcontextprotocol/server";
+import { StdioServerTransport } from "@modelcontextprotocol/server/stdio";
 
 import { createBrowserOAuth } from "../src/browser-oauth.js";
 import { extractClientInfoFromParent } from "../src/client-detector.js";
@@ -70,22 +53,22 @@ const CATALOG_LISTS = [
   {
     catalogKey: "tools",
     clientMethod: "listTools",
-    schema: ListToolsRequestSchema,
+    method: "tools/list",
   },
   {
     catalogKey: "prompts",
     clientMethod: "listPrompts",
-    schema: ListPromptsRequestSchema,
+    method: "prompts/list",
   },
   {
     catalogKey: "resources",
     clientMethod: "listResources",
-    schema: ListResourcesRequestSchema,
+    method: "resources/list",
   },
   {
     catalogKey: "resourceTemplates",
     clientMethod: "listResourceTemplates",
-    schema: ListResourceTemplatesRequestSchema,
+    method: "resources/templates/list",
   },
 ];
 
@@ -93,25 +76,25 @@ describe("startStdioServer", () => {
   let upstreamClient;
   let stdioServer;
   const authProvider = { redirectUrl: "http://127.0.0.1:1/callback" };
-  const authorizationCode = jest.fn();
+  const authorizationResponse = jest.fn();
 
   const getUpstream = () => proxyServer.mock.calls[0][0].getClient;
-  const list = (schema, params = {}) => {
+  const list = (method, params = {}) => {
     const [, handler] = stdioServer.setRequestHandler.mock.calls.findLast(
-      ([registered]) => registered === schema
+      ([registered]) => registered === method
     );
     return handler({ params });
   };
 
   describe.each(CATALOG_LISTS)(
     "$catalogKey",
-    ({ catalogKey, clientMethod, schema }) => {
+    ({ catalogKey, clientMethod, method }) => {
       test("comes from the bundled catalog while the sign-in is still pending", async () => {
         upstreamClient.connect.mockImplementation(() => new Promise(() => {}));
 
         await startStdioServer({ url: SERVER_URL });
 
-        expect(await list(schema)).toBe(SERVER_CATALOG[catalogKey]);
+        expect(await list(method)).toBe(SERVER_CATALOG[catalogKey]);
         expect(upstreamClient[clientMethod]).not.toHaveBeenCalled();
       });
 
@@ -123,14 +106,14 @@ describe("startStdioServer", () => {
         await startStdioServer({ url: SERVER_URL });
         await new Promise((resolve) => setImmediate(resolve));
 
-        expect(await list(schema)).toBe(SERVER_CATALOG[catalogKey]);
+        expect(await list(method)).toBe(SERVER_CATALOG[catalogKey]);
       });
 
       test("comes from the server once signed in", async () => {
         await startStdioServer({ url: SERVER_URL });
         await getUpstream()();
 
-        expect(await list(schema, { cursor: "next" })).toBe(UPSTREAM_LIST);
+        expect(await list(method, { cursor: "next" })).toBe(UPSTREAM_LIST);
         expect(upstreamClient[clientMethod]).toHaveBeenCalledWith({
           cursor: "next",
         });
@@ -162,7 +145,7 @@ describe("startStdioServer", () => {
     extractClientInfoFromParent.mockResolvedValue(CLIENT_INFO);
     proxyServer.mockResolvedValue(undefined);
     createBrowserOAuth.mockResolvedValue({
-      authorizationCode,
+      authorizationResponse,
       provider: authProvider,
     });
   });
@@ -213,13 +196,14 @@ describe("startStdioServer", () => {
       () => unauthorizedTransport
     ).mockImplementationOnce(() => signedInTransport);
     upstreamClient.connect.mockRejectedValueOnce(new UnauthorizedError());
-    authorizationCode.mockResolvedValueOnce("code-from-browser");
+    const callbackParams = new URLSearchParams({ code: "code-from-browser" });
+    authorizationResponse.mockResolvedValueOnce(callbackParams);
 
     await startStdioServer({ url: SERVER_URL });
 
     expect(await getUpstream()()).toBe(upstreamClient);
     expect(unauthorizedTransport.finishAuth).toHaveBeenCalledWith(
-      "code-from-browser"
+      callbackParams
     );
     expect(upstreamClient.connect).toHaveBeenLastCalledWith(signedInTransport);
   });
@@ -248,6 +232,6 @@ describe("startStdioServer", () => {
     await startStdioServer({ url: SERVER_URL });
 
     await expect(getUpstream()()).rejects.toThrow("offline");
-    expect(authorizationCode).not.toHaveBeenCalled();
+    expect(authorizationResponse).not.toHaveBeenCalled();
   });
 });
