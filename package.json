@@ -1,6 +1,6 @@
 {
   "name": "@foundrole/ai-job-search-mcp",
-  "version": "1.4.2",
+  "version": "1.4.3",
   "description": "Remote jobs & resume tailoring. Connect your MCP client to FoundRole to find openings, compare pay, check your resume and track applications.",
   "keywords": [
     "remote jobs",
@@ -69,11 +69,11 @@
     "version": "bun scripts/sync-server-json.js && git add server.json .claude-plugin/plugin.json .cursor-plugin/plugin.json .grok-plugin/plugin.json claude-plugin/.claude-plugin/plugin.json gemini-extension.json plugin.json"
   },
   "dependencies": {
-    "@modelcontextprotocol/sdk": "1.32.2",
-    "find-process": "^2.0.0",
-    "plist": "^5.2.2",
-    "win-version-info": "^6.0.1",
-    "zod": "^4.3.5"
+    "@modelcontextprotocol/client": "2.6.0",
+    "@modelcontextprotocol/server": "2.6.0",
+    "find-process": "^2.1.1",
+    "plist": "^6.0.2",
+    "win-version-info": "^6.0.1"
   },
   "devDependencies": {
     "@types/bun": "1.5.0",

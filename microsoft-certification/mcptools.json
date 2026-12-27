@@ -1962,7 +1962,7 @@
     {
       "name": "jobs_search",
       "title": "Search jobs",
-      "description": "Searches current job listings by the user's explicit criteria or by fit to their FoundRole profile.\nFor a search expressed in another language, the English query and the original role or skill words are searched together. The English query faithfully translates the whole phrase, including specialty, skills, seniority and qualifiers such as working student, temporary, helper, part-time, export or the named area. Location and other structured constraints are separate filters.\nResults may be filtered by location, company, and how recently a job was posted.\n\nEach result carries an `id` and `resultItemId`; jobs_details takes them as `job_id` and\n`result_item_id` and returns the job's full description, requirements, and benefits. One call returns one answer: there is no next page, and the\nresponse links to the same search on the FoundRole website for the rest of the list.\n\n`queries` holds up to 4 different roles for one call. Each role is searched on its own with the same place and\nfilters and counts as one search. The jobs of the answer are divided between the roles and come grouped by role, a job found for\ntwo roles is listed once, and `roles` gives each role's count and its link to the same search on the website.\n\nJobs of the employers the user asked not to see (saved with profile_conditions_save) are left out of every\nanswer, except when the call names an employer. The answer lists those employers.\n\nAn omitted query returns the user's personalized feed, subject to the supplied filters: jobs of the profile role\nand related jobs, ordered by closeness to that role, the personal match where one is known and the distance of\nthe place. Roles the user chose come before roles suggested from the resume. A query, including one that names a profile role, searches the general catalog by its own words and\nexplicit criteria. A job carries a personal match only when the FoundRole profile has skills, from a resume or\nsaved in the conversation, and the job states enough skills to compare; other jobs have no match value. A feed that is still being prepared returns a processing status, and an\naccount without a role can receive a role question. With no named location, a personalized feed\ncan cover the whole country when the local supply for the role is limited. The `searchedPlace`\nfield identifies its actual area, and `coverage` reports nearby and country-wide supply.\nThe effective role, when available, appears in savedRole. Its explicitlySaved field identifies\nan account selection. The role can otherwise be inferred from the profile. A search that names\na different role leaves the account's selections unchanged. A search without a location runs in the place saved on the account, widened to its\ncountry when few jobs are posted near that city; an account with no saved place searches where the\nuser is now when the client reports it, otherwise the default country. Such a response names the place\nsearched as searchedPlace. A query represents work the user explicitly names. Search results are available\nalongside an optional `roleSaveOffer` to save the resolved role, pending user confirmation.\nIts careerProfileId is the career_profile_id argument of profile_role_set.\nA response for a request that names no exact role can carry a guide\nquestion the widget shows to the user. Job details include\nFoundRole salary benchmarks, H-1B sponsorship signals, E-Verify status, and job-trust analysis;\nlist-level employer signals follow the user's current entitlements. Pay estimates, real-or-ghost\ngrades and visa records are FoundRole figures, attributed once per response in\n`figureSources`: `source` (FoundRole), `methodologyUrl` (the FoundRole page\nthat explains how they are computed) and, for each kind of figure the listed jobs carry\n(`estimatedSalary`, `ghostScore`, and `visaRecords` for h1bSponsor, eVerify\nand h1bPetitions), its `basis` (what it is computed from) and section link; knowledge_search returns\nthe same explanation. A pay estimate's posting count is that job's estimatedSalary.sampleSize, and\nestimatedSalary.basedOn names the postings it was built from (the same role in the same area, or a\nwider match when that area has too few). A false\nh1bSponsor or eVerify means no record was found in those files, not that the employer does not\nsponsor; a job without them carries no visa claim.\n\nConstraints in the user's request — remote-only work, H1B sponsorship, a minimum salary,\na minimum match grade — are the search parameters remote, h1b_sponsors_only,\nsalary_floor, and min_match. The search enforces only constraints passed as parameters; a constraint left out\nof the call is not applied to the result set.\n\nQuery results are ordered by relevance to the query. The sort parameter (score, posted_at, match, salary)\nsets the order: posted_at with a query keeps the relevance order (the jobs that fit the query first, recent ones preferred among them, not in strict date order) and without a query orders by posting date, salary orders by pay and\nmatch by personal fit, with jobs without a match value last. In the personalized feed, posted_at and salary\nlist the jobs of the profile role before related jobs. posted_days_ago is a posting window;\na search without it covers every open job. When fewer than 4 jobs in the window fit a typed query well,\nwell fitting jobs up to 30 days old stand before the weaker recent ones, and each carries `widened`.\n\nJob type, work mode, required education, experience level, benefits, bonuses, employers to include or\nexclude, and the search radius are the parameters employment_types, work_modes, education,\nexperience_levels, benefits, bonuses_only, companies, exclude_companies and radius. Remote and hybrid\nare independent work modes. A job that does not state the\nfiltered attribute is left out while that filter is set. One brand inside a company is hiring_brand\nnext to company.\n\nA company name that several employers share covers all of them, and the response names each with its\ndomain; an employer's domain in place of a name (company, companies or exclude_companies) means that\nemployer alone.\n\nA typed search leaves out jobs far in meaning from the query. Jobs whose title names the requested work come first; when\nfew of them meet the filters, jobs of neighbouring professions follow, and each job title shows which one it is. An answer with fewer than 4\ncards includes availability in the requested place, its country and for remote work. If removing one filter increases local\navailability, the answer names the filter and gives the resulting count.\n\nFor searches without a typed query, the answer may also be widened when fewer than 4 jobs match.\nEach added job carries `widened`,\nthe condition that was widened (window, radius, hybrid). A search limited by posted_days_ago adds\njobs from the next longer window, up to no window; a city search that matched nothing adds jobs within\n100 miles; a remote search adds hybrid jobs in its place. Jobs that met the request as asked\ncome first, and `widening` states how many there were and what each step added. Experience level, job type, pay floor,\nemployer, visa sponsorship and every other filter are never widened.\n\nEvery filter (including sort, min_match, h1b_sponsors_only, salary_floor, remote, work_modes, benefits, bonuses_only, companies, exclude_companies) and every sort applies to every search. min_match and\nthe match order need skills on the FoundRole profile.\nAn answer lists the first matching jobs and states how many more match; the same search continues on the FoundRole website.\n",
+      "description": "Searches current job listings by the user's explicit criteria or by fit to their FoundRole profile.\nFor a search expressed in another language, the English query and the original role or skill words are searched together. The English query faithfully translates the whole phrase, including specialty, skills, seniority and qualifiers such as working student, temporary, helper, part-time, export or the named area. Location and other structured constraints are separate filters.\nResults may be filtered by location, company, and how recently a job was posted.\n\nEach result carries an `id` and `resultItemId`; jobs_details takes them as `job_id` and\n`result_item_id` and returns the job's full description, requirements, and benefits. One call returns one answer: there is no next page, and the\nresponse links to the same search on the FoundRole website for the rest of the list.\n\n`queries` holds up to 4 different roles for one call. Each role is searched on its own with the same place and\nfilters and counts as one search. The jobs of the answer are divided between the roles and come grouped by role, a job found for\ntwo roles is listed once, and `roles` gives each role's count and its link to the same search on the website.\n\nJobs of the employers the user asked not to see (saved with profile_conditions_save) are left out of every\nanswer, except when the call names an employer. The answer lists those employers.\n\nAn omitted query returns the user's personalized feed, subject to the supplied filters: jobs of the profile role\nand related jobs, ordered by closeness to that role, the personal match where one is known and the distance of\nthe place. Roles the user chose come before roles suggested from the resume. A query, including one that names a profile role, searches the general catalog by its own words and\nexplicit criteria. A job carries a personal match only when the FoundRole profile has skills, from a resume or\nsaved in the conversation, and the job states enough skills to compare; other jobs have no match value. A feed that is still being prepared returns a processing status, and an\naccount without a role can receive a role question. With no named location, a personalized feed\ncan cover the whole country when the local supply for the role is limited. The `searchedPlace`\nfield identifies its actual area, and `coverage` reports nearby and country-wide supply.\nThe effective role, when available, appears in savedRole. Its explicitlySaved field identifies\nan account selection. The role can otherwise be inferred from the profile. A search that names\na different role leaves the account's selections unchanged. A search without a location runs in the place saved on the account.\nWhen that place is a city outside the United States, the search also returns remote jobs open across its country; on-site and hybrid jobs elsewhere in the country come with a search that names the country. An account\nwith no saved place searches where the user is now when the client reports it, otherwise the default country. Such a response names the place\nsearched as searchedPlace, with remoteCountry when remote jobs of the country were added. A query represents work the user explicitly names. Search results are available\nalongside an optional `roleSaveOffer` to save the resolved role, pending user confirmation.\nIts careerProfileId is the career_profile_id argument of profile_role_set.\nA response for a request that names no exact role can carry a guide\nquestion the widget shows to the user. Job details include\nFoundRole salary benchmarks, H-1B sponsorship signals, E-Verify status, and job-trust analysis;\nlist-level employer signals follow the user's current entitlements. Pay estimates, real-or-ghost\ngrades and visa records are FoundRole figures, attributed once per response in\n`figureSources`: `source` (FoundRole), `methodologyUrl` (the FoundRole page\nthat explains how they are computed) and, for each kind of figure the listed jobs carry\n(`estimatedSalary`, `ghostScore`, and `visaRecords` for h1bSponsor, eVerify\nand h1bPetitions), its `basis` (what it is computed from) and section link; knowledge_search returns\nthe same explanation. A pay estimate's posting count is that job's estimatedSalary.sampleSize, and\nestimatedSalary.basedOn names the postings it was built from (the same role in the same area, or a\nwider match when that area has too few). A false\nh1bSponsor or eVerify means no record was found in those files, not that the employer does not\nsponsor; a job without them carries no visa claim.\n\nConstraints in the user's request — remote-only work, H1B sponsorship, a minimum salary,\na minimum match grade — are the search parameters remote, h1b_sponsors_only,\nsalary_floor, and min_match. The search enforces only constraints passed as parameters; a constraint left out\nof the call is not applied to the result set.\n\nQuery results are ordered by relevance to the query. The sort parameter (score, posted_at, match, salary)\nsets the order: posted_at with a query keeps the relevance order (the jobs that fit the query first, recent ones preferred among them, not in strict date order) and without a query orders by posting date, salary orders by pay and\nmatch by personal fit, with jobs without a match value last. In the personalized feed, posted_at and salary\nlist the jobs of the profile role before related jobs. posted_days_ago is a posting window;\na search without it covers every open job. When fewer than 4 jobs in the window fit a typed query well,\nwell fitting jobs up to 90 days old stand before the weaker recent ones, and each carries\n`widened` (window).\n\nJob type, work mode, required education, experience level, benefits, bonuses, employers to include or\nexclude, and the search radius are the parameters employment_types, work_modes, education,\nexperience_levels, benefits, bonuses_only, companies, exclude_companies and radius. Remote and hybrid\nare independent work modes. A job that states another value than the filter is left out, and so is a job that does not state the\nfiltered attribute, with one exception: when fewer than 4 jobs fit a typed query well, well fitting jobs up to\n90 days old whose ad does not state the asked job type, experience level, work mode (on_site or hybrid),\neducation or pay stand before the weaker ones. Each carries `widened` and, in `notStated`, the conditions its ad does not state.\nOne brand inside a company is hiring_brand next to company.\n\nA company name that several employers share covers all of them, and the response names each with its\ndomain; an employer's domain in place of a name (company, companies or exclude_companies) means that\nemployer alone.\n\nA typed search leaves out jobs far in meaning from the query. Jobs whose title names the requested work come first; when\nfew of them meet the filters, jobs of neighbouring professions follow, and each job title shows which one it is. An answer with fewer than 4\ncards includes availability in the requested place, its country and for remote work. If removing one filter increases local\navailability, the answer names the filter and gives the resulting count.\n\nFor searches without a typed query, the answer may also be widened when fewer than 4 jobs match.\nEach added job carries `widened` (window). A search limited by posted_days_ago takes\nthe first longer window that holds enough jobs: 7 days, 30 days or any posting date. Jobs that met the request as asked\ncome first, and `widening` states how many there were and what each step added. The place, the radius, the work mode, experience level,\njob type, pay floor, employer, visa sponsorship and every other filter are never widened.\n\nEvery filter (including sort, min_match, h1b_sponsors_only, salary_floor, remote, work_modes, benefits, bonuses_only, companies, exclude_companies) and every sort applies to every search. min_match and\nthe match order need skills on the FoundRole profile.\nAn answer lists the first matching jobs and states how many more match; the same search continues on the FoundRole website.\n",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -2012,7 +2012,7 @@
             "type": "integer",
             "minimum": 1,
             "maximum": 365,
-            "description": "Posting window in days (1-365). When fewer than 4 jobs in it fit a typed query well, well fitting jobs up to 30 days old are added, marked with `widened`."
+            "description": "Posting window in days (1-365). When fewer than 4 jobs in it fit a typed query well, well fitting jobs up to 90 days old are added, marked with `widened`."
           },
           "remote": {
             "type": "boolean",
@@ -2025,7 +2025,12 @@
           "salary_floor": {
             "type": "integer",
             "minimum": 0,
-            "description": "Filter: minimum annualized salary in USD; a posting qualifies when the lower bound of its pay band reaches the floor. Jobs without a USD salary are dropped."
+            "description": "Filter: minimum annualized salary, in the currency of the searched country unless salary_currency names another (USD in a search without a country); a posting qualifies when the lower bound of its pay band reaches the floor. Pay stated in USD is compared at the exchange rate. A job that states a lower pay is dropped, and so is a job that states no pay, except the marked ones that complete a short answer."
+          },
+          "salary_currency": {
+            "type": "string",
+            "pattern": "^[A-Z]{3}$",
+            "description": "ISO 4217 code of the currency of salary_floor, such as INR or EUR; used only together with it."
           },
           "min_match": {
             "type": "string",
@@ -2700,11 +2705,29 @@
                 },
                 "widened": {
                   "type": ["string", "null"],
-                  "enum": ["window", "radius", "hybrid", null]
+                  "enum": ["unstated", "window", null]
                 },
                 "looser": {
                   "type": "boolean",
-                  "description": "Newer than the widened jobs listed before it, and a weaker fit to the query"
+                  "description": "Listed after the widened jobs: a weaker fit to the query"
+                },
+                "notStated": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "enum": [
+                      "employment_types",
+                      "experience_levels",
+                      "work_location_types",
+                      "education_requirements",
+                      "salary_floor"
+                    ]
+                  },
+                  "description": "Asked conditions the ad of this job does not state"
+                },
+                "notStatedNote": {
+                  "type": ["string", "null"],
+                  "description": "The same conditions in words"
                 },
                 "resultItemId": {
                   "type": ["string", "null"]
@@ -2970,7 +2993,7 @@
                         "properties": {
                           "step": {
                             "type": "string",
-                            "enum": ["window", "radius", "hybrid"]
+                            "enum": ["unstated", "window"]
                           },
                           "from": {
                             "type": ["integer", "string", "null"]
@@ -3004,11 +3027,7 @@
                         "properties": {
                           "condition": {
                             "type": "string",
-                            "enum": [
-                              "posted_days_ago",
-                              "radius",
-                              "work_location_types"
-                            ]
+                            "enum": ["posted_days_ago"]
                           },
                           "asked": {
                             "type": ["string", "null"]
@@ -3049,6 +3068,9 @@
               "source": {
                 "type": "string",
                 "enum": ["account", "current", "default"]
+              },
+              "remoteCountry": {
+                "type": "string"
               }
             }
           },
@@ -3105,7 +3127,7 @@
                   "properties": {
                     "step": {
                       "type": "string",
-                      "enum": ["window", "radius", "hybrid"]
+                      "enum": ["unstated", "window"]
                     },
                     "from": {
                       "type": ["integer", "string", "null"]
@@ -3139,11 +3161,7 @@
                   "properties": {
                     "condition": {
                       "type": "string",
-                      "enum": [
-                        "posted_days_ago",
-                        "radius",
-                        "work_location_types"
-                      ]
+                      "enum": ["posted_days_ago"]
                     },
                     "asked": {
                       "type": ["string", "null"]
@@ -3822,11 +3840,29 @@
                 },
                 "widened": {
                   "type": ["string", "null"],
-                  "enum": ["window", "radius", "hybrid", null]
+                  "enum": ["unstated", "window", null]
                 },
                 "looser": {
                   "type": "boolean",
-                  "description": "Newer than the widened jobs listed before it, and a weaker fit to the query"
+                  "description": "Listed after the widened jobs: a weaker fit to the query"
+                },
+                "notStated": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "enum": [
+                      "employment_types",
+                      "experience_levels",
+                      "work_location_types",
+                      "education_requirements",
+                      "salary_floor"
+                    ]
+                  },
+                  "description": "Asked conditions the ad of this job does not state"
+                },
+                "notStatedNote": {
+                  "type": ["string", "null"],
+                  "description": "The same conditions in words"
                 },
                 "resultItemId": {
                   "type": ["string", "null"]
@@ -4092,7 +4128,7 @@
                         "properties": {
                           "step": {
                             "type": "string",
-                            "enum": ["window", "radius", "hybrid"]
+                            "enum": ["unstated", "window"]
                           },
                           "from": {
                             "type": ["integer", "string", "null"]
@@ -4126,11 +4162,7 @@
                         "properties": {
                           "condition": {
                             "type": "string",
-                            "enum": [
-                              "posted_days_ago",
-                              "radius",
-                              "work_location_types"
-                            ]
+                            "enum": ["posted_days_ago"]
                           },
                           "asked": {
                             "type": ["string", "null"]
@@ -4171,6 +4203,9 @@
               "source": {
                 "type": "string",
                 "enum": ["account", "current", "default"]
+              },
+              "remoteCountry": {
+                "type": "string"
               }
             }
           },
@@ -4227,7 +4262,7 @@
                   "properties": {
                     "step": {
                       "type": "string",
-                      "enum": ["window", "radius", "hybrid"]
+                      "enum": ["unstated", "window"]
                     },
                     "from": {
                       "type": ["integer", "string", "null"]
@@ -4261,11 +4296,7 @@
                   "properties": {
                     "condition": {
                       "type": "string",
-                      "enum": [
-                        "posted_days_ago",
-                        "radius",
-                        "work_location_types"
-                      ]
+                      "enum": ["posted_days_ago"]
                     },
                     "asked": {
                       "type": ["string", "null"]

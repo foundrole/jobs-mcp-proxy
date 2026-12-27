@@ -2,10 +2,11 @@ import { execFileSync } from "node:child_process";
 import { writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
-import { UnauthorizedError } from "@modelcontextprotocol/sdk/client/auth.js";
-import { Client } from "@modelcontextprotocol/sdk/client/index.js";
-import { StreamableHTTPClientTransport } from "@modelcontextprotocol/sdk/client/streamableHttp.js";
-
+import {
+  UnauthorizedError,
+  Client,
+  StreamableHTTPClientTransport,
+} from "@modelcontextprotocol/client";
 import { createBrowserOAuth, openInBrowser } from "../src/browser-oauth.ts";
 
 const CATALOG_PATH = new URL("../src/server-catalog.ts", import.meta.url);
@@ -46,7 +47,7 @@ const connectSignedIn = async () => {
     return await connect(transport);
   } catch (error) {
     if (!(error instanceof UnauthorizedError)) throw error;
-    await transport.finishAuth(await oauth.authorizationCode());
+    await transport.finishAuth(await oauth.authorizationResponse());
     return connect(createTransport());
   }
 };

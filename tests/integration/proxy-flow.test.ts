@@ -70,11 +70,11 @@ const mockServer = vi.hoisted(() => ({
 }));
 
 // Mock the MCP SDK modules
-jest.mock("@modelcontextprotocol/sdk/server/index.js", () => ({
+jest.mock("@modelcontextprotocol/server", () => ({
   Server: jest.fn().mockImplementation(() => mockServer),
 }));
 
-jest.mock("@modelcontextprotocol/sdk/client/index.js", () => ({
+jest.mock("@modelcontextprotocol/client", () => ({
   Client: jest.fn().mockImplementation((...args) => {
     // Ensure all required methods are available on every instance
     return {
@@ -96,17 +96,6 @@ jest.mock("@modelcontextprotocol/sdk/client/index.js", () => ({
       notification: jest.fn().mockResolvedValue(undefined),
     };
   }),
-}));
-
-jest.mock("@modelcontextprotocol/sdk/server/stdio.js", () => ({
-  StdioServerTransport: jest.fn().mockImplementation(() => ({
-    close: jest.fn().mockResolvedValue(undefined),
-    send: jest.fn().mockResolvedValue(undefined),
-    start: jest.fn().mockResolvedValue(undefined),
-  })),
-}));
-
-jest.mock("@modelcontextprotocol/sdk/client/streamableHttp.js", () => ({
   StreamableHTTPClientTransport: jest.fn().mockImplementation(() => ({
     close: jest.fn().mockResolvedValue(undefined),
     send: jest.fn().mockResolvedValue(undefined),
@@ -114,52 +103,12 @@ jest.mock("@modelcontextprotocol/sdk/client/streamableHttp.js", () => ({
   })),
 }));
 
-jest.mock("@modelcontextprotocol/sdk/types.js", () => ({
-  CallToolRequestSchema: { method: "tools/call", type: "request" },
-  CompleteRequestSchema: { method: "completion/complete", type: "request" },
-  GetPromptRequestSchema: { method: "prompts/get", type: "request" },
-  InitializedNotificationSchema: {
-    method: "notifications/initialized",
-    type: "notification",
-  },
-  ListPromptsRequestSchema: { method: "prompts/list", type: "request" },
-  ListResourcesRequestSchema: { method: "resources/list", type: "request" },
-  ListResourceTemplatesRequestSchema: {
-    method: "resources/templates/list",
-    type: "request",
-  },
-  ListToolsRequestSchema: { method: "tools/list", type: "request" },
-  LoggingMessageNotificationSchema: {
-    method: "notifications/message",
-    type: "notification",
-  },
-  ProgressNotificationSchema: {
-    method: "notifications/progress",
-    type: "notification",
-  },
-  PromptListChangedNotificationSchema: {
-    method: "notifications/prompts/list_changed",
-    type: "notification",
-  },
-  ReadResourceRequestSchema: { method: "resources/read", type: "request" },
-  ResourceListChangedNotificationSchema: {
-    method: "notifications/resources/list_changed",
-    type: "notification",
-  },
-  ResourceUpdatedNotificationSchema: {
-    method: "notifications/resources/updated",
-    type: "notification",
-  },
-  SetLevelRequestSchema: { method: "logging/setLevel", type: "request" },
-  SubscribeRequestSchema: { method: "resources/subscribe", type: "request" },
-  ToolListChangedNotificationSchema: {
-    method: "notifications/tools/list_changed",
-    type: "notification",
-  },
-  UnsubscribeRequestSchema: {
-    method: "resources/unsubscribe",
-    type: "request",
-  },
+jest.mock("@modelcontextprotocol/server/stdio", () => ({
+  StdioServerTransport: jest.fn().mockImplementation(() => ({
+    close: jest.fn().mockResolvedValue(undefined),
+    send: jest.fn().mockResolvedValue(undefined),
+    start: jest.fn().mockResolvedValue(undefined),
+  })),
 }));
 
 // Mock client-detector
@@ -174,19 +123,8 @@ jest.mock("../../src/client-detector.js", () => ({
   extractClientInfoFromParent: mockExtractClientInfoFromParent,
 }));
 
-import type { Client } from "@modelcontextprotocol/sdk/client/index.js";
-import type { Server } from "@modelcontextprotocol/sdk/server/index.js";
-import {
-  CallToolRequestSchema,
-  GetPromptRequestSchema,
-  ListPromptsRequestSchema,
-  ListResourcesRequestSchema,
-  ListToolsRequestSchema,
-  LoggingMessageNotificationSchema,
-  ProgressNotificationSchema,
-  ReadResourceRequestSchema,
-  ResourceUpdatedNotificationSchema,
-} from "@modelcontextprotocol/sdk/types.js";
+import type { Client } from "@modelcontextprotocol/client";
+import type { Server } from "@modelcontextprotocol/server";
 
 import { proxyServer } from "../../src/proxy-server.js";
 
@@ -304,7 +242,7 @@ describe("Proxy Flow Integration Tests", () => {
 
       // Get the request handler that was set up
       const requestHandler = mockServer.setRequestHandler.mock.calls.find(
-        (call) => call[0] === CallToolRequestSchema
+        (call) => call[0] === "tools/call"
       )[1];
 
       const response = await requestHandler(toolRequest);
@@ -346,7 +284,7 @@ describe("Proxy Flow Integration Tests", () => {
 
       // Get the resource request handler
       const requestHandler = mockServer.setRequestHandler.mock.calls.find(
-        (call) => call[0] === ReadResourceRequestSchema
+        (call) => call[0] === "resources/read"
       )[1];
 
       const response = await requestHandler(resourceRequest);
@@ -390,7 +328,7 @@ describe("Proxy Flow Integration Tests", () => {
 
       // Get the list tools request handler
       const requestHandler = mockServer.setRequestHandler.mock.calls.find(
-        (call) => call[0] === ListToolsRequestSchema
+        (call) => call[0] === "tools/list"
       )[1];
 
       const response = await requestHandler(listToolsRequest);
@@ -428,7 +366,7 @@ describe("Proxy Flow Integration Tests", () => {
       // Get the logging notification handler
       const notificationHandler =
         mockServer.setNotificationHandler.mock.calls.find(
-          (call) => call[0] === LoggingMessageNotificationSchema
+          (call) => call[0] === "notifications/message"
         )[1];
 
       await notificationHandler(progressNotification);
@@ -459,7 +397,7 @@ describe("Proxy Flow Integration Tests", () => {
       // Get the logging notification handler
       const notificationHandler =
         mockServer.setNotificationHandler.mock.calls.find(
-          (call) => call[0] === LoggingMessageNotificationSchema
+          (call) => call[0] === "notifications/message"
         )[1];
 
       await notificationHandler(loggingNotification);
@@ -486,7 +424,7 @@ describe("Proxy Flow Integration Tests", () => {
       // Get the resource update notification handler
       const notificationHandler =
         mockServer.setNotificationHandler.mock.calls.find(
-          (call) => call[0] === ResourceUpdatedNotificationSchema
+          (call) => call[0] === "notifications/resources/updated"
         )[1];
 
       await notificationHandler(resourceUpdateNotification);
@@ -517,7 +455,7 @@ describe("Proxy Flow Integration Tests", () => {
 
       // Get the request handler
       const requestHandler = mockServer.setRequestHandler.mock.calls.find(
-        (call) => call[0] === CallToolRequestSchema
+        (call) => call[0] === "tools/call"
       )[1];
 
       await expect(requestHandler(toolRequest)).rejects.toThrow(
@@ -547,7 +485,7 @@ describe("Proxy Flow Integration Tests", () => {
       // Get the notification handler
       const notificationHandler =
         mockServer.setNotificationHandler.mock.calls.find(
-          (call) => call[0] === LoggingMessageNotificationSchema
+          (call) => call[0] === "notifications/message"
         )[1];
 
       // Notification errors should propagate
@@ -574,7 +512,7 @@ describe("Proxy Flow Integration Tests", () => {
 
       // Get the request handler
       const requestHandler = mockServer.setRequestHandler.mock.calls.find(
-        (call) => call[0] === CallToolRequestSchema
+        (call) => call[0] === "tools/call"
       )[1];
 
       await requestHandler(malformedRequest);
@@ -605,14 +543,14 @@ describe("Proxy Flow Integration Tests", () => {
 
       // Verify request handlers were set up based on server capabilities
       const requestHandlerCalls = mockServer.setRequestHandler.mock.calls;
-      const handlerSchemas = requestHandlerCalls.map((call) => call[0]);
+      const handledMethods = requestHandlerCalls.map((call) => call[0]);
 
-      expect(handlerSchemas).toContain(CallToolRequestSchema);
-      expect(handlerSchemas).toContain(ListToolsRequestSchema);
-      expect(handlerSchemas).toContain(ListResourcesRequestSchema);
-      expect(handlerSchemas).toContain(ReadResourceRequestSchema);
-      expect(handlerSchemas).toContain(ListPromptsRequestSchema);
-      expect(handlerSchemas).toContain(GetPromptRequestSchema);
+      expect(handledMethods).toContain("tools/call");
+      expect(handledMethods).toContain("tools/list");
+      expect(handledMethods).toContain("resources/list");
+      expect(handledMethods).toContain("resources/read");
+      expect(handledMethods).toContain("prompts/list");
+      expect(handledMethods).toContain("prompts/get");
     });
 
     test("server handles multiple concurrent requests", async () => {
@@ -646,13 +584,13 @@ describe("Proxy Flow Integration Tests", () => {
 
       // Get request handlers
       const listToolsHandler = mockServer.setRequestHandler.mock.calls.find(
-        (call) => call[0] === ListToolsRequestSchema
+        (call) => call[0] === "tools/list"
       )[1];
       const listResourcesHandler = mockServer.setRequestHandler.mock.calls.find(
-        (call) => call[0] === ListResourcesRequestSchema
+        (call) => call[0] === "resources/list"
       )[1];
       const callToolHandler = mockServer.setRequestHandler.mock.calls.find(
-        (call) => call[0] === CallToolRequestSchema
+        (call) => call[0] === "tools/call"
       )[1];
 
       // Execute requests concurrently
@@ -721,7 +659,7 @@ describe("Proxy Flow Integration Tests", () => {
 
       // Get the request handler
       const requestHandler = mockServer.setRequestHandler.mock.calls.find(
-        (call) => call[0] === CallToolRequestSchema
+        (call) => call[0] === "tools/call"
       )[1];
 
       const response = await requestHandler(complexRequest);
@@ -762,7 +700,7 @@ describe("Proxy Flow Integration Tests", () => {
       // Get the notification handler
       const notificationHandler =
         mockServer.setNotificationHandler.mock.calls.find(
-          (call) => call[0] === LoggingMessageNotificationSchema
+          (call) => call[0] === "notifications/message"
         )[1];
 
       await notificationHandler(complexNotification);
@@ -801,7 +739,7 @@ describe("Proxy Flow Integration Tests", () => {
 
       // Get the request handler
       const requestHandler = mockServer.setRequestHandler.mock.calls.find(
-        (call) => call[0] === ReadResourceRequestSchema
+        (call) => call[0] === "resources/read"
       )[1];
 
       const response = await requestHandler(binaryRequest);

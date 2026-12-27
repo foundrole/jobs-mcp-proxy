@@ -51,49 +51,7 @@ const mockServer = {
   setRequestHandler: jest.fn(),
 } as any;
 
-// Mock the schema imports
-jest.mock("@modelcontextprotocol/sdk/types.js", () => ({
-  CallToolRequestSchema: { method: "tools/call", type: "request" },
-  CompleteRequestSchema: { method: "completion/complete", type: "request" },
-  GetPromptRequestSchema: { method: "prompts/get", type: "request" },
-  ListPromptsRequestSchema: { method: "prompts/list", type: "request" },
-  ListResourcesRequestSchema: { method: "resources/list", type: "request" },
-  ListResourceTemplatesRequestSchema: {
-    method: "resources/templates/list",
-    type: "request",
-  },
-  ListToolsRequestSchema: { method: "tools/list", type: "request" },
-  LoggingMessageNotificationSchema: {
-    method: "notifications/message",
-    type: "notification",
-  },
-  ReadResourceRequestSchema: { method: "resources/read", type: "request" },
-  ResourceUpdatedNotificationSchema: {
-    method: "notifications/resources/updated",
-    type: "notification",
-  },
-  SubscribeRequestSchema: { method: "resources/subscribe", type: "request" },
-  UnsubscribeRequestSchema: {
-    method: "resources/unsubscribe",
-    type: "request",
-  },
-}));
-
-import type { Client } from "@modelcontextprotocol/sdk/client/index.js";
-import {
-  CallToolRequestSchema,
-  CompleteRequestSchema,
-  GetPromptRequestSchema,
-  ListPromptsRequestSchema,
-  ListResourcesRequestSchema,
-  ListResourceTemplatesRequestSchema,
-  ListToolsRequestSchema,
-  LoggingMessageNotificationSchema,
-  ReadResourceRequestSchema,
-  ResourceUpdatedNotificationSchema,
-  SubscribeRequestSchema,
-  UnsubscribeRequestSchema,
-} from "@modelcontextprotocol/sdk/types.js";
+import type { Client } from "@modelcontextprotocol/client";
 
 import { proxyServer } from "../src/proxy-server.js";
 
@@ -149,11 +107,11 @@ describe("proxy-server Tests", () => {
       });
 
       expect(mockServer.setNotificationHandler).toHaveBeenCalledWith(
-        LoggingMessageNotificationSchema,
+        "notifications/message",
         expect.any(Function)
       );
       expect(mockClient.setNotificationHandler).toHaveBeenCalledWith(
-        LoggingMessageNotificationSchema,
+        "notifications/message",
         expect.any(Function)
       );
     });
@@ -171,7 +129,7 @@ describe("proxy-server Tests", () => {
       const serverLogHandler = (
         mockServer.setNotificationHandler as jest.Mock
       ).mock.calls.find(
-        (call: any[]) => call[0] === LoggingMessageNotificationSchema
+        (call: any[]) => call[0] === "notifications/message"
       )?.[1];
 
       expect(serverLogHandler).toBeDefined();
@@ -199,7 +157,7 @@ describe("proxy-server Tests", () => {
       const clientLogHandler = (
         mockClient.setNotificationHandler as jest.Mock
       ).mock.calls.find(
-        (call: any[]) => call[0] === LoggingMessageNotificationSchema
+        (call: any[]) => call[0] === "notifications/message"
       )?.[1];
 
       expect(clientLogHandler).toBeDefined();
@@ -225,7 +183,7 @@ describe("proxy-server Tests", () => {
 
       // Should not have set logging handlers
       expect(mockServer.setNotificationHandler).not.toHaveBeenCalledWith(
-        LoggingMessageNotificationSchema,
+        "notifications/message",
         expect.any(Function)
       );
     });
@@ -242,11 +200,11 @@ describe("proxy-server Tests", () => {
       });
 
       expect(mockServer.setRequestHandler).toHaveBeenCalledWith(
-        GetPromptRequestSchema,
+        "prompts/get",
         expect.any(Function)
       );
       expect(mockServer.setRequestHandler).toHaveBeenCalledWith(
-        ListPromptsRequestSchema,
+        "prompts/list",
         expect.any(Function)
       );
     });
@@ -262,9 +220,7 @@ describe("proxy-server Tests", () => {
 
       const getPromptHandler = (
         mockServer.setRequestHandler as jest.Mock
-      ).mock.calls.find(
-        (call: any[]) => call[0] === GetPromptRequestSchema
-      )?.[1];
+      ).mock.calls.find((call: any[]) => call[0] === "prompts/get")?.[1];
 
       expect(getPromptHandler).toBeDefined();
 
@@ -290,9 +246,7 @@ describe("proxy-server Tests", () => {
 
       const listPromptsHandler = (
         mockServer.setRequestHandler as jest.Mock
-      ).mock.calls.find(
-        (call: any[]) => call[0] === ListPromptsRequestSchema
-      )?.[1];
+      ).mock.calls.find((call: any[]) => call[0] === "prompts/list")?.[1];
 
       expect(listPromptsHandler).toBeDefined();
 
@@ -315,11 +269,11 @@ describe("proxy-server Tests", () => {
       });
 
       expect(mockServer.setRequestHandler).not.toHaveBeenCalledWith(
-        GetPromptRequestSchema,
+        "prompts/get",
         expect.any(Function)
       );
       expect(mockServer.setRequestHandler).not.toHaveBeenCalledWith(
-        ListPromptsRequestSchema,
+        "prompts/list",
         expect.any(Function)
       );
     });
@@ -336,15 +290,15 @@ describe("proxy-server Tests", () => {
       });
 
       expect(mockServer.setRequestHandler).toHaveBeenCalledWith(
-        ListResourcesRequestSchema,
+        "resources/list",
         expect.any(Function)
       );
       expect(mockServer.setRequestHandler).toHaveBeenCalledWith(
-        ListResourceTemplatesRequestSchema,
+        "resources/templates/list",
         expect.any(Function)
       );
       expect(mockServer.setRequestHandler).toHaveBeenCalledWith(
-        ReadResourceRequestSchema,
+        "resources/read",
         expect.any(Function)
       );
     });
@@ -359,15 +313,15 @@ describe("proxy-server Tests", () => {
       });
 
       expect(mockServer.setNotificationHandler).toHaveBeenCalledWith(
-        ResourceUpdatedNotificationSchema,
+        "notifications/resources/updated",
         expect.any(Function)
       );
       expect(mockServer.setRequestHandler).toHaveBeenCalledWith(
-        SubscribeRequestSchema,
+        "resources/subscribe",
         expect.any(Function)
       );
       expect(mockServer.setRequestHandler).toHaveBeenCalledWith(
-        UnsubscribeRequestSchema,
+        "resources/unsubscribe",
         expect.any(Function)
       );
     });
@@ -383,9 +337,7 @@ describe("proxy-server Tests", () => {
 
       const listResourcesHandler = (
         mockServer.setRequestHandler as jest.Mock
-      ).mock.calls.find(
-        (call: any[]) => call[0] === ListResourcesRequestSchema
-      )?.[1];
+      ).mock.calls.find((call: any[]) => call[0] === "resources/list")?.[1];
 
       expect(listResourcesHandler).toBeDefined();
 
@@ -409,9 +361,7 @@ describe("proxy-server Tests", () => {
 
       const readResourceHandler = (
         mockServer.setRequestHandler as jest.Mock
-      ).mock.calls.find(
-        (call: any[]) => call[0] === ReadResourceRequestSchema
-      )?.[1];
+      ).mock.calls.find((call: any[]) => call[0] === "resources/read")?.[1];
 
       expect(readResourceHandler).toBeDefined();
 
@@ -436,7 +386,7 @@ describe("proxy-server Tests", () => {
       const subscribeHandler = (
         mockServer.setRequestHandler as jest.Mock
       ).mock.calls.find(
-        (call: any[]) => call[0] === SubscribeRequestSchema
+        (call: any[]) => call[0] === "resources/subscribe"
       )?.[1];
 
       expect(subscribeHandler).toBeDefined();
@@ -462,7 +412,7 @@ describe("proxy-server Tests", () => {
       const updateHandler = (
         mockServer.setNotificationHandler as jest.Mock
       ).mock.calls.find(
-        (call: any[]) => call[0] === ResourceUpdatedNotificationSchema
+        (call: any[]) => call[0] === "notifications/resources/updated"
       )?.[1];
 
       expect(updateHandler).toBeDefined();
@@ -488,11 +438,11 @@ describe("proxy-server Tests", () => {
       });
 
       expect(mockServer.setRequestHandler).toHaveBeenCalledWith(
-        CallToolRequestSchema,
+        "tools/call",
         expect.any(Function)
       );
       expect(mockServer.setRequestHandler).toHaveBeenCalledWith(
-        ListToolsRequestSchema,
+        "tools/list",
         expect.any(Function)
       );
     });
@@ -508,9 +458,7 @@ describe("proxy-server Tests", () => {
 
       const callToolHandler = (
         mockServer.setRequestHandler as jest.Mock
-      ).mock.calls.find(
-        (call: any[]) => call[0] === CallToolRequestSchema
-      )?.[1];
+      ).mock.calls.find((call: any[]) => call[0] === "tools/call")?.[1];
 
       expect(callToolHandler).toBeDefined();
 
@@ -534,9 +482,7 @@ describe("proxy-server Tests", () => {
 
       const listToolsHandler = (
         mockServer.setRequestHandler as jest.Mock
-      ).mock.calls.find(
-        (call: any[]) => call[0] === ListToolsRequestSchema
-      )?.[1];
+      ).mock.calls.find((call: any[]) => call[0] === "tools/list")?.[1];
 
       expect(listToolsHandler).toBeDefined();
 
@@ -561,7 +507,7 @@ describe("proxy-server Tests", () => {
       });
 
       expect(mockServer.setRequestHandler).toHaveBeenCalledWith(
-        CompleteRequestSchema,
+        "completion/complete",
         expect.any(Function)
       );
     });
@@ -578,7 +524,7 @@ describe("proxy-server Tests", () => {
       const completeHandler = (
         mockServer.setRequestHandler as jest.Mock
       ).mock.calls.find(
-        (call: any[]) => call[0] === CompleteRequestSchema
+        (call: any[]) => call[0] === "completion/complete"
       )?.[1];
 
       expect(completeHandler).toBeDefined();
@@ -624,9 +570,7 @@ describe("proxy-server Tests", () => {
 
       const listToolsHandler = (
         mockServer.setRequestHandler as jest.Mock
-      ).mock.calls.find(
-        (call: any[]) => call[0] === ListToolsRequestSchema
-      )?.[1];
+      ).mock.calls.find((call: any[]) => call[0] === "tools/list")?.[1];
 
       const result = await listToolsHandler({ params: {} });
 
@@ -650,9 +594,7 @@ describe("proxy-server Tests", () => {
 
       const listToolsHandler = (
         mockServer.setRequestHandler as jest.Mock
-      ).mock.calls.find(
-        (call: any[]) => call[0] === ListToolsRequestSchema
-      )?.[1];
+      ).mock.calls.find((call: any[]) => call[0] === "tools/list")?.[1];
 
       await listToolsHandler({ params: {} });
 
@@ -669,9 +611,7 @@ describe("proxy-server Tests", () => {
 
       const listToolsHandler = (
         mockServer.setRequestHandler as jest.Mock
-      ).mock.calls.find(
-        (call: any[]) => call[0] === ListToolsRequestSchema
-      )?.[1];
+      ).mock.calls.find((call: any[]) => call[0] === "tools/list")?.[1];
 
       await listToolsHandler({ params: {} });
 
@@ -726,11 +666,11 @@ describe("proxy-server Tests", () => {
 
       // Should set up basic resource handlers but not subscription handlers
       expect(mockServer.setRequestHandler).toHaveBeenCalledWith(
-        ListResourcesRequestSchema,
+        "resources/list",
         expect.any(Function)
       );
       expect(mockServer.setRequestHandler).not.toHaveBeenCalledWith(
-        SubscribeRequestSchema,
+        "resources/subscribe",
         expect.any(Function)
       );
     });
@@ -746,7 +686,7 @@ describe("proxy-server Tests", () => {
 
       // Should not set up subscription handlers
       expect(mockServer.setNotificationHandler).not.toHaveBeenCalledWith(
-        ResourceUpdatedNotificationSchema,
+        "notifications/resources/updated",
         expect.any(Function)
       );
     });
@@ -769,9 +709,7 @@ describe("proxy-server Tests", () => {
 
       const listToolsHandler = (
         mockServer.setRequestHandler as jest.Mock
-      ).mock.calls.find(
-        (call: any[]) => call[0] === ListToolsRequestSchema
-      )?.[1];
+      ).mock.calls.find((call: any[]) => call[0] === "tools/list")?.[1];
 
       await expect(listToolsHandler({ params: {} })).rejects.toThrow(
         "Client method failed"
@@ -795,7 +733,7 @@ describe("proxy-server Tests", () => {
       const serverLogHandler = (
         mockServer.setNotificationHandler as jest.Mock
       ).mock.calls.find(
-        (call: any[]) => call[0] === LoggingMessageNotificationSchema
+        (call: any[]) => call[0] === "notifications/message"
       )?.[1];
 
       const logArgs = {
